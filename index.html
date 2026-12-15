@@ -37,7 +37,7 @@ button.alt{background:#3b1470}:focus{outline:5px solid #ffe600;outline-offset:2p
 @media (orientation:landscape) and (max-height:500px){.safe{top:1.5vh;bottom:1.5vh;gap:8px!important}h1{font-size:22px}input,button{padding:6px 12px;font-size:16px}.chip{padding:4px 12px;font-size:14px}#status{font-size:14px;min-height:0}.card{min-height:112px;padding:10px}.card img{width:120px}.card b{font-size:16px}.card button{min-height:40px;font-size:15px}#queue{padding:7px 12px;font-size:15px}}
 
 #partyBar{display:none;gap:14px;align-items:center;background:#240847;border:2px solid #ff4dff;border-radius:16px;padding:10px 14px}
-#partyBar.on{display:flex;flex-wrap:wrap}#qr{background:#fff;padding:12px;border-radius:14px;line-height:0;flex:0 0 auto;box-shadow:0 0 0 4px #fff}#qr img,#qr canvas{width:clamp(150px,22vh,190px);height:clamp(150px,22vh,190px);display:block}
+#partyBar.on{display:flex;flex-wrap:wrap}#editNameBtn{display:none;flex:0 0 auto;min-height:52px}body.guest #editNameBtn{display:block}#qr{background:#fff;padding:12px;border-radius:14px;line-height:0;flex:0 0 auto;box-shadow:0 0 0 4px #fff}#qr img,#qr canvas{width:clamp(150px,22vh,190px);height:clamp(150px,22vh,190px);display:block}
 #roomCode{font-size:clamp(28px,5vh,44px);font-weight:900;letter-spacing:3px;color:#ffe600}
 #reactBar{display:none;gap:8px;flex-wrap:wrap;align-items:center;background:#240847;border-radius:14px;padding:8px}
 #reactBar.on{display:flex}#reactBar button{flex:0 0 auto;min-height:48px}#reactBar input{flex:1 1 140px;min-height:48px}
@@ -77,7 +77,7 @@ body.guest .safe{gap:8px!important;top:1.5vh;bottom:1.5vh}body.guest h1{font-siz
 <div class="screen on" id="home"><div class="safe" style="display:flex;flex-direction:column;gap:14px">
 <h1>🎤 dMabidz Karaoke</h1>
 <div class="row"><input id="q" placeholder="Search song or artist…"><button id="micBtn" style="flex:0 0 90px" aria-label="Voice search">🎤</button><button class="alt" id="partyBtn" style="flex:0 0 110px">🎉 Party</button><button class="alt" id="gear" style="flex:0 0 80px" aria-label="Settings">⚙</button></div>
-<div id="partyBar"><div id="qr"></div><div style="flex:1;min-width:0"><div id="partyTitle">📱 Scan to queue songs</div><div id="roomCode"></div><div id="partyInfo" style="opacity:.85;overflow-wrap:anywhere"></div></div><button class="alt" id="reactToggle" style="flex:0 0 auto">💬 Reactions: On</button></div><div id="reactBar"></div><div id="chips"></div><div id="status">Type a song, or tap 🎤 / hold your remote mic button and say it 🎤</div>
+<div id="partyBar"><div id="qr"></div><div style="flex:1;min-width:0"><div id="partyTitle">📱 Scan to queue songs</div><div id="roomCode"></div><div id="partyInfo" style="opacity:.85;overflow-wrap:anywhere"></div></div><button class="alt" id="reactToggle" style="flex:0 0 auto">💬 Reactions: On</button><button class="alt" id="editNameBtn" aria-label="Edit your guest name" title="Edit your guest name">✏️ Name</button></div><div id="reactBar"></div><div id="chips"></div><div id="status">Type a song, or tap 🎤 / hold your remote mic button and say it 🎤</div>
 <div id="results"></div><div id="queue"><b>Queue:</b> <span id="qlist">empty</span></div>
 </div></div>
 <!-- Screen 2 Fullscreen Video -->
@@ -239,18 +239,20 @@ function buildReactBar(){
  bar.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>sendReaction(b.dataset.e,false));
  let send=()=>{let i=$('commentIn');sendReaction(i.value,true);i.value=''};
  $('commentSend').onclick=send;$('commentIn').onkeydown=e=>{if(e.key==='Enter')send()}}
+function updateGuestNameUI(){$('partyInfo').textContent='🎉 Party room '+roomCode+' — search, tap + Queue. Hi '+guestName+'!';let b=$('editNameBtn');if(b)b.textContent='✏️ '+guestName}
+function editGuestName(){let n=prompt('Your name for the queue:',guestName||'Guest');if(n===null)return;n=String(n).trim().slice(0,24);if(!n){$('status').textContent='Name not changed';return}guestName=n;localStorage.setItem('partyName',guestName);updateGuestNameUI();$('status').textContent='✓ Name saved: '+guestName+' — new songs & reactions will use it'}
 async function initParty(){
  $('partyBtn').onclick=()=>{localStorage.setItem('partyRoom',makeCode());location.search='?host=1'};$('partyBtn').textContent='🎉 New Party';
  if(!partyMode)return;
  if(partyMode==='host'&&roomCode.length<6){roomCode=makeCode()}
  if(partyMode==='guest'&&roomCode.length<4){$('status').textContent='⚠ Bad room code';return}
  localStorage.setItem('partyRoom',roomCode);
- if(partyMode==='guest'&&!guestName){guestName=(prompt('Your name for the queue:','Guest')||'Guest').slice(0,24);localStorage.setItem('partyName',guestName)}
+ if(partyMode==='guest'&&!guestName){guestName=((prompt('Your name for the queue:','Guest')||'Guest').trim()||'Guest').slice(0,24);localStorage.setItem('partyName',guestName)}
  if(partyMode==='host')guestName='Host';
  $('partyBar').classList.add('on');$('roomCode').textContent=roomCode;
  let joinUrl=(location.protocol==='https:'?location.origin+location.pathname:'https://danfishbone.github.io/dmabidz-karaoke/')+'?room='+roomCode;
  $('partyTitle').textContent=partyMode==='host'?'📱 Scan to queue songs':'🎉 You\'re in! Queue only — host plays';$('partyInfo').textContent=partyMode==='host'?('Guests scan or open: '+joinUrl):('🎉 Party room '+roomCode+' — search, tap + Queue. Hi '+guestName+'!');
- $('reactToggle').style.display=partyMode==='host'?'':'none';
+ $('reactToggle').style.display=partyMode==='host'?'':'none';if(partyMode==='guest'){updateGuestNameUI();$('editNameBtn').onclick=editGuestName}else{$('editNameBtn').style.display='none'}
  if(partyMode==='guest'){$('partyBtn').style.display='none';$('gear').style.display='none';$('drawer').classList.remove('on')}
  if(partyMode==='host'){$('playQr').classList.add('on');$('playRoomCode').textContent=roomCode;$('qr').innerHTML='';$('playQrCode').innerHTML='';let qrOk=false;if(window.QRCode){try{new QRCode($('qr'),{text:joinUrl,width:190,height:190,correctLevel:QRCode.CorrectLevel.M});new QRCode($('playQrCode'),{text:joinUrl,width:200,height:200,correctLevel:QRCode.CorrectLevel.M});qrOk=!!($('qr').querySelector('img,canvas')&&$('playQrCode').querySelector('img,canvas'))}catch(e){}}if(!qrOk){let qi='https://api.qrserver.com/v1/create-qr-code/?size=240x240&margin=12&data='+encodeURIComponent(joinUrl);$('qr').innerHTML='<img alt="Scan to join" src="'+qi+'">';$('playQrCode').innerHTML='<img alt="Scan to join" src="'+qi+'">'}}
  else $('qr').style.display='none';
