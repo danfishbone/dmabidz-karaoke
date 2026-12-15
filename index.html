@@ -242,8 +242,8 @@ html,body{height:100dvh}#stage{height:100dvh}#sing{height:100dvh}#playerWrap{hei
 
 <script async src="https://www.youtube.com/iframe_api"></script>
 <script>
-function J(k,d){try{return JSON.parse(localStorage.getItem(k)||d)}catch(e){return JSON.parse(d)}}let player=null,queue=J('kq','[]'),recent=J('kr','[]'),favs=J('kf','[]'),bad=J('kb','[]'),tried={},autoSkips=0,playerReady=false;
-const _urlParams=new URLSearchParams(location.search),IS_GUEST=!!_urlParams.get('room')&&!_urlParams.get('host'),IS_HOST=!IS_GUEST;if(IS_GUEST)document.body.classList.add('guest');if(IS_HOST)document.body.classList.add('host');const $=id=>document.getElementById(id),esc=s=>String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function J(k,d){try{return JSON.parse(localStorage.getItem(k)||d)}catch(e){return JSON.parse(d)}}let player=null,queue=J('kq','[]'),_snap=J('kparty','{}'),_restoredNow=(_snap&&_snap.now&&_snap.now.id)?_snap.now:null,recent=J('kr','[]'),favs=J('kf','[]'),bad=J('kb','[]'),tried={},autoSkips=0,playerReady=false;if(_restoredNow&&!queue.some(v=>v.id===_restoredNow.id&&v.addedBy===_restoredNow.addedBy))queue=[_restoredNow,...queue];
+const _urlParams=new URLSearchParams(location.search),IS_GUEST=!!_urlParams.get('room')&&!_urlParams.get('host'),IS_HOST=!IS_GUEST;if(IS_GUEST){document.body.classList.add('guest');if(_restoredNow)queue=queue.filter(v=>v!==_restoredNow)}if(IS_HOST)document.body.classList.add('host');const $=id=>document.getElementById(id),esc=s=>String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 window._pendingAdds=[];window._addToQueue=v=>{window._pendingAdds.push(v);let st=document.getElementById('status');if(st)st.textContent='⏳ Connecting to party — will queue: '+v.title};
 function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));$(id).classList.add('on')}
 function toast(m,ms){let t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),ms||3500);showHud()}
@@ -307,7 +307,7 @@ function renderCards(list,thumb){
  document.querySelectorAll('#results button').forEach(b=>b.onclick=()=>{rememberSearch($('q').value);let v=list[+b.dataset.i];if(b.dataset.a==='sing'&&!IS_GUEST)play(v);else if(b.dataset.a==='fav'&&!IS_GUEST){toggleFav(v);b.textContent=isFav(v)?'★':'☆'}else if(window._addToQueue)window._addToQueue(v)});
  document.querySelectorAll('#results .card').forEach((c,i)=>c.onclick=e=>{if(e.target.tagName!=='BUTTON'){if(IS_GUEST){if(window._addToQueue)window._addToQueue(list[i])}else play(list[i])}});
 }
-function saveQ(){localStorage.setItem('kq',JSON.stringify(queue))}
+function saveQ(){try{localStorage.setItem('kq',JSON.stringify(queue));localStorage.setItem('kparty',JSON.stringify({room:localStorage.getItem('partyRoom')||'',queue:queue,now:window._cur||_restoredNow||null,savedAt:Date.now()}))}catch(e){}}window._saveParty=saveQ;['pagehide','beforeunload'].forEach(ev=>window.addEventListener(ev,saveQ));document.addEventListener('visibilitychange',()=>{if(document.hidden)saveQ()});
 function renderUpNext(){
  let box=$('upNext');if(!box)return;
  let next=queue.slice(0,5);
@@ -343,7 +343,7 @@ function bumpQ(i,dir){let j=i+dir;if(j<0||j>=queue.length)return;let v=queue[i];
  if(no===ord(v))no=ord(v)+dir*0.5;
  queue.splice(i,1);queue.splice(j,0,v);v.order=no;renderQ();
  if(window._partyBump)window._partyBump(v,no);$('status').textContent=(dir<0?'⬆ Bumped up: ':'⬇ Bumped down: ')+v.title}
-function play(v,auto){if(window.hideRecPanel)hideRecPanel();if(IS_GUEST){if(window._addToQueue)window._addToQueue(v);return}if(window._partyNow)window._partyNow(v);if(window._checkCelebration)setTimeout(()=>window._checkCelebration(v.title),1200);window._curPlaying=true;window._playSeq=(window._playSeq||0)+1;if(!auto){autoSkips=0;tried={}}window._cur=v;window._pending=null;recent=[v,...recent.filter(x=>x.id!==v.id)].slice(0,12);localStorage.setItem('kr',JSON.stringify(recent));renderHistory();show('sing');renderUpNext();$('loading').classList.add('on');$('pauseBtn').textContent='⏸ Pause';$('starBtn').textContent=isFav(v)?'★':'☆';$('now').textContent='🎤 '+v.title;
+function play(v,auto){if(window.hideRecPanel)hideRecPanel();if(IS_GUEST){if(window._addToQueue)window._addToQueue(v);return}if(window._partyNow)window._partyNow(v);if(window._checkCelebration)setTimeout(()=>window._checkCelebration(v.title),1200);window._curPlaying=true;window._playSeq=(window._playSeq||0)+1;if(!auto){autoSkips=0;tried={}}window._cur=v;_restoredNow=null;window._pending=null;saveQ();recent=[v,...recent.filter(x=>x.id!==v.id)].slice(0,12);localStorage.setItem('kr',JSON.stringify(recent));renderHistory();show('sing');renderUpNext();$('loading').classList.add('on');$('pauseBtn').textContent='⏸ Pause';$('starBtn').textContent=isFav(v)?'★':'☆';$('now').textContent='🎤 '+v.title;
  ensurePlayer();
  if(playerReady&&player&&player.loadVideoById){try{player.loadVideoById(v.id)}catch(e){}let seq=window._playSeq;setTimeout(()=>{try{if(seq===window._playSeq&&player.getPlayerState()!==1)player.playVideo()}catch(e){}},600)}
  else{window._pending=v;toast('Loading…',2500)}
@@ -530,9 +530,9 @@ let lastEmoji=0,lastComment=0,seenReact={};
 const BADWORDS=['fuck','shit','bitch','asshole','dick','pussy','nigger','faggot','putangina','gago','tangina','pakyu','kantot'];
 function cleanText(t){t=String(t||'').slice(0,40);BADWORDS.forEach(w=>{t=t.replace(new RegExp(w,'gi'),'***')});return t.trim()}
 function makeCode(){let c='ABCDEFGHJKMNPQRSTUVWXYZ23456789',o='';for(let i=0;i<6;i++)o+=c[Math.floor(Math.random()*c.length)];return o}
-let pendingAdds=window._pendingAdds||[],lastOrder=0;
+let pendingAdds=[...(window._pendingAdds||[]),...(()=>{try{return JSON.parse(localStorage.getItem('kpending')||'[]')}catch(e){return[]}})()],lastOrder=0;function savePending(){try{localStorage.setItem('kpending',JSON.stringify(pendingAdds))}catch(e){}}savePending();
 function addToQueue(v){
- if(!partyRef&&!window._partyFailed){pendingAdds.push(v);$('status').textContent='⏳ Connecting to party — will queue: '+v.title;return}
+ if(!partyRef&&!window._partyFailed){pendingAdds.push(v);savePending();$('status').textContent='⏳ Connecting to party — will queue: '+v.title;return}
  if(partyRef&&(partyMode==='host'||partyMode==='guest')){
   if(queue.length>=30){$('status').textContent='Queue full (30)';return}
   lastOrder=Math.max(Date.now(),lastOrder+1,(queue.length?(queue[queue.length-1].order||0)+1:0));
@@ -593,27 +593,43 @@ async function initParty(){
  try{
   if(!window.firebase)throw new Error('Firebase failed to load');
   if(!firebase.apps.length)firebase.initializeApp(FB);
-  let cred=await firebase.auth().signInAnonymously();partyUid=cred.user.uid;window._partyUid=partyUid;renderQ();
+  try{await firebase.auth().setPersistence(firebase.auth.Auth.Persistence.LOCAL)}catch(e){}let existing=await new Promise(res=>{let done=false;let un=firebase.auth().onAuthStateChanged(u=>{if(!done){done=true;try{un()}catch(e){}res(u)}});setTimeout(()=>{if(!done){done=true;res(firebase.auth().currentUser)}},2000)});let cred=existing?{user:existing}:await firebase.auth().signInAnonymously();partyUid=cred.user.uid;window._partyUid=partyUid;renderQ();
   partyRef=firebase.database().ref('rooms/'+roomCode);
   if(partyMode==='host'){
    let snap=await partyRef.child('meta').once('value');
    if(!snap.exists())await partyRef.child('meta').set({hostUid:partyUid,createdAt:Date.now(),expiresAt:Date.now()+12*3600*1000,reactionsOn:true});
-   else if(snap.val().hostUid!==partyUid){
-     if((snap.val().expiresAt||0)<Date.now())await partyRef.set({meta:{hostUid:partyUid,createdAt:Date.now(),expiresAt:Date.now()+12*3600*1000,reactionsOn:true}});
-     else{/* saved room belongs to an old sign-in: start a fresh room this host owns, re-render QR */
-       roomCode=makeCode();localStorage.setItem('partyRoom',roomCode);
-       partyRef=firebase.database().ref('rooms/'+roomCode);
-       await partyRef.child('meta').set({hostUid:partyUid,createdAt:Date.now(),expiresAt:Date.now()+12*3600*1000,reactionsOn:true});
-       window._renderQr((location.protocol==='https:'?location.origin+location.pathname:'https://danfishbone.github.io/dmabidz-karaoke/')+'?room='+roomCode)}}
+   else if(snap.val().hostUid===partyUid){/* same room restored: extend expiry, queue untouched */
+     await partyRef.child('meta').update({expiresAt:Date.now()+12*3600*1000}).catch(()=>{})}
+   else if((snap.val().expiresAt||0)<Date.now()){/* expired room: reclaim same code, keep queue */
+     await partyRef.child('meta').set({hostUid:partyUid,createdAt:Date.now(),expiresAt:Date.now()+12*3600*1000,reactionsOn:true})}
+   else{/* sign-in lost (old uid owns room): migrate queue to a new owned room so nothing is lost */
+     let oldQ=[];try{let qs=await partyRef.child('queue').once('value');qs.forEach(c=>{let v=c.val();v._key=c.key;oldQ.push(v)})}catch(e){}
+     (queue||[]).forEach(v=>{if(v&&v.id&&!oldQ.some(x=>x.id===v.id&&x.addedBy===v.addedBy))oldQ.push(v)});
+     oldQ.sort((a,b)=>(a.order||a.ts||0)-(b.order||b.ts||0));
+     roomCode=makeCode();localStorage.setItem('partyRoom',roomCode);
+     partyRef=firebase.database().ref('rooms/'+roomCode);
+     await partyRef.child('meta').set({hostUid:partyUid,createdAt:Date.now(),expiresAt:Date.now()+12*3600*1000,reactionsOn:true});
+     for(let v of oldQ){await partyRef.child('queue').push({id:v.id,title:String(v.title||'').slice(0,140),author:String(v.author||'').slice(0,80),addedBy:String(v.addedBy||'Host').slice(0,24),uid:partyUid,order:v.order||v.ts||Date.now(),ts:Math.min(v.ts||Date.now(),Date.now())}).catch(()=>{})}
+     window._renderQr((location.protocol==='https:'?location.origin+location.pathname:'https://danfishbone.github.io/dmabidz-karaoke/')+'?room='+roomCode);
+     if(oldQ.length)$('status').textContent='🎤 Queue restored: '+oldQ.length+' song(s)'}
   }
-  if(pendingAdds.length){let pa=pendingAdds;pendingAdds=[];pa.forEach(v=>addToQueue(v))}
+  if(pendingAdds.length){let pa=pendingAdds;pendingAdds=[];savePending();pa.forEach(v=>addToQueue(v))}
   partyRef.child('meta/reactionsOn').on('value',s=>{reactionsOn=s.val()!==false;
    $('reactToggle').textContent='💬 Reactions: '+(reactionsOn?'On':'Off');
    $('reactBar').style.display=reactionsOn?'':'none'});
   $('reactToggle').onclick=()=>{if(partyMode==='host'&&partyRef)partyRef.child('meta/reactionsOn').set(!reactionsOn)};
+  let firstQueueSync=true;
   partyRef.child('queue').on('value',s=>{
    let items=[];s.forEach(c=>{let v=c.val();v._key=c.key;items.push(v)});
-   items.sort((a,b)=>(a.order||a.ts||0)-(b.order||b.ts||0));queue=items;renderQ();
+   items.sort((a,b)=>(a.order||a.ts||0)-(b.order||b.ts||0));
+   if(firstQueueSync){firstQueueSync=false;
+     let snapRoom='';try{snapRoom=(JSON.parse(localStorage.getItem('kparty')||'{}').room)||''}catch(e){}
+     if(partyMode==='host'&&(!snapRoom||snapRoom===roomCode)){
+       let missing=(queue||[]).filter(v=>v&&v.id&&!items.some(x=>(v._key&&x._key===v._key)||(x.id===v.id&&x.addedBy===v.addedBy&&(x.order||x.ts)===(v.order||v.ts))));
+       if(missing.length){let base=items.length?(items[0].order||items[0].ts||Date.now()):Date.now();
+         missing.forEach((v,i)=>{partyRef.child('queue').push({id:v.id,title:String(v.title||'').slice(0,140),author:String(v.author||'').slice(0,80),addedBy:String(v.addedBy||'Host').slice(0,24),uid:partyUid,order:v.order||(base-(missing.length-i)*1000),ts:Math.min(v.ts||Date.now(),Date.now())}).catch(()=>{})});
+         $('status').textContent='🎤 Queue restored: '+(items.length+missing.length)+' song(s)';return}}}
+   queue=items;renderQ();
    if(partyMode==='host')maybeAutoplay()});
   partyRef.child('nowPlaying').on('value',s=>{let v=s.val();
    if(partyMode==='guest'&&v)$('status').textContent='🎤 Now singing: '+v.title});
@@ -626,7 +642,7 @@ async function initParty(){
   setTimeout(()=>{firstReact=false},1500);
   $('status').textContent=partyMode==='host'?'🎉 Party live':'🎉 Joined room '+roomCode;
  }catch(e){window._partyFailed=true;$('status').textContent='⚠ Party connect failed: '+e.message+' (Anonymous Auth + rules?)';
-  if(pendingAdds.length){let pa=pendingAdds;pendingAdds=[];pa.forEach(v=>addToQueue(v))}}
+  if(pendingAdds.length){let pa=pendingAdds;pendingAdds=[];savePending();pa.forEach(v=>addToQueue(v))}}
 }
 
 // Smart celebrations
