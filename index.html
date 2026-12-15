@@ -89,8 +89,14 @@ body.guest .safe{gap:8px!important;top:1.5vh;bottom:1.5vh}body.guest h1{font-siz
 
 /* Animated QR glow: glow pulses around QR, QR image itself stays still/opaque for scanning */
 @keyframes qrGlow{0%,100%{box-shadow:0 0 0 3px rgba(255,77,255,.95),0 0 14px 4px rgba(255,47,179,.75),0 0 34px 10px rgba(124,58,237,.45)}50%{box-shadow:0 0 0 5px rgba(255,230,0,.95),0 0 24px 9px rgba(255,77,255,.95),0 0 52px 18px rgba(255,47,179,.65)}}
-#qr{animation:qrGlow 2.2s ease-in-out infinite}
-#playQr{animation:qrGlow 2.2s ease-in-out infinite}
+#qr,#playQr{animation:none;box-shadow:none;position:relative}
+@property --qa{syntax:'<angle>';initial-value:0deg;inherits:false}
+@keyframes qrRun{to{--qa:360deg}}
+#qr::after,#playQr::after{content:'';position:absolute;inset:-3px;border-radius:17px;padding:3px;pointer-events:none;z-index:3;
+ background:conic-gradient(from var(--qa),transparent 0deg,transparent 250deg,#ff4dff 300deg,#ffe600 340deg,transparent 360deg);
+ -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;
+ animation:qrRun 2.8s linear infinite}
+@media (prefers-reduced-motion:reduce){#qr::after,#playQr::after{animation:none}}
 #qr img,#qr canvas,#playQrCode img,#playQrCode canvas{animation:none!important;transform:none!important}
 @media (prefers-reduced-motion:reduce){#qr,#playQr{animation:none;box-shadow:0 0 0 4px rgba(255,77,255,.95),0 0 22px 8px rgba(255,47,179,.8)}}
 
@@ -244,7 +250,7 @@ html,body{height:100dvh}#stage{height:100dvh}#sing{height:100dvh}#playerWrap{hei
  #qr .qrBadge{font-size:7px;padding:2px 5px}#playQr .qrBadge{font-size:6.5px;padding:1px 4px}
 }
 @media (orientation:landscape) and (max-height:540px){
- #qr{padding:8px}#qr img,#qr canvas{width:84px;height:84px}
+ #qr{padding:6px}#qr img,#qr canvas{width:100px;height:100px}
  #playQrCode{padding:7px}#playQrCode img,#playQrCode canvas{width:80px;height:80px}
  #qr .qrBadge{font-size:6px;padding:1px 4px}#playQr .qrBadge{font-size:6px;padding:1px 4px}
 }
@@ -632,7 +638,37 @@ async function initParty(){
  let joinUrl=(location.protocol==='https:'?location.origin+location.pathname:'https://danfishbone.github.io/dmabidz-karaoke/')+'?r='+roomCode;
  $('partyTitle').textContent=partyMode==='host'?'':'🎉 You\'re in! Queue only — host plays';$('partyInfo').textContent=partyMode==='host'?'':('🎉 Party room '+roomCode+' — search, tap + Queue. Hi '+guestName+'!');
  $('reactToggle').style.display=partyMode==='host'?'':'none';if(partyMode==='guest'){updateGuestNameUI();$('editNameBtn').onclick=editGuestName}else{$('editNameBtn').style.display='none'}
- window._renderQr=(url)=>{if(partyMode!=='host')return;$('playQr').classList.add('on');$('qr').innerHTML='';$('playQrCode').innerHTML='';let qrOk=false;if(window.QRCode){try{new QRCode($('qr'),{text:url,width:320,height:320,correctLevel:QRCode.CorrectLevel.H});new QRCode($('playQrCode'),{text:url,width:320,height:320,correctLevel:QRCode.CorrectLevel.H});qrOk=!!($('qr').querySelector('img,canvas')&&$('playQrCode').querySelector('img,canvas'))}catch(e){}}if(!qrOk){let qi='https://api.qrserver.com/v1/create-qr-code/?size=360x360&margin=16&ecc=H&data='+encodeURIComponent(url);$('qr').innerHTML='<img alt="QR" src="'+qi+'">';$('playQrCode').innerHTML='<img alt="QR" src="'+qi+'">'}['qr','playQrCode'].forEach(id=>{let s=document.createElement('span');s.className='qrBadge';s.innerHTML='dMabidz<br>Studios';$(id).appendChild(s)})};
+ window._renderQr=(url)=>{if(partyMode!=='host')return;$('playQr').classList.add('on');
+ /* Option 1 Navy style: navy rounded modules, sparse orange/teal/purple accents,
+    solid navy finder squares, navy stacked badge drawn INTO canvas (scales, never cropped).
+    Badge 42% x 24% = 10% area, H correction. */
+ function navyQr(el){let tmp=document.createElement('div');tmp.style.display='none';document.body.appendChild(tmp);
+  let q=new QRCode(tmp,{text:url,width:320,height:320,correctLevel:QRCode.CorrectLevel.H});
+  let m=q._oQRCode,n=m.getModuleCount();tmp.remove();
+  let cell=16,quiet=1,size=(n+quiet*2)*cell,cv=document.createElement('canvas');cv.width=size;cv.height=size;cv.setAttribute('role','img');cv.setAttribute('aria-label','Scan to join party');
+  let x=cv.getContext('2d');x.fillStyle='#ffffff';x.fillRect(0,0,size,size);
+  let navy='#0a1f44',acc=['#ea580c','#0e7490','#6d28d9'];
+  function finder(r,c){return (r<7&&c<7)||(r<7&&c>=n-7)||(r>=n-7&&c<7)}
+  for(let r=0;r<n;r++)for(let c=0;c<n;c++){if(!m.isDark(r,c))continue;
+   let px=(c+quiet)*cell,py=(r+quiet)*cell;
+   if(finder(r,c)){x.fillStyle=navy;x.fillRect(px,py,cell,cell);continue}
+   let h=(r*31+c*17+r*c*7)%29;
+   x.fillStyle=(h===0)?acc[0]:(h===9)?acc[1]:(h===18)?acc[2]:navy;
+   let ins=0.9,rad=4.5;x.beginPath();
+   if(x.roundRect)x.roundRect(px+ins,py+ins,cell-ins*2,cell-ins*2,rad);else x.rect(px+ins,py+ins,cell-ins*2,cell-ins*2);
+   x.fill()}
+  let bw=size*0.40,bh=size*0.23,bx=(size-bw)/2,by=(size-bh)/2;
+  x.fillStyle=navy;x.strokeStyle='#ffffff';x.lineWidth=size*0.012;x.beginPath();
+  if(x.roundRect)x.roundRect(bx,by,bw,bh,bh*0.22);else x.rect(bx,by,bw,bh);
+  x.fill();x.stroke();
+  x.fillStyle='#ffffff';x.textAlign='center';x.textBaseline='middle';
+  x.font='800 '+Math.round(bh*0.34)+'px Arial,Helvetica,sans-serif';
+  x.fillText('dMabidz',size/2,by+bh*0.32,bw*0.92);
+  x.font='700 '+Math.round(bh*0.30)+'px Arial,Helvetica,sans-serif';
+  x.fillText('Studios',size/2,by+bh*0.70,bw*0.92);
+  el.innerHTML='';el.appendChild(cv);return true}
+ let qrOk=false;if(window.QRCode){try{qrOk=navyQr($('qr'))&&navyQr($('playQrCode'))}catch(e){qrOk=false}}
+ if(!qrOk){let qi='https://api.qrserver.com/v1/create-qr-code/?size=360x360&margin=16&ecc=H&color=0a1f44&data='+encodeURIComponent(url);$('qr').innerHTML='<img alt="QR" src="'+qi+'">';$('playQrCode').innerHTML='<img alt="QR" src="'+qi+'">'}};
  if(partyMode==='host')window._renderQr(joinUrl);
  else $('qr').style.display='none';
  if(partyMode==='guest')buildReactBar();
