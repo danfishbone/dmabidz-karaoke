@@ -419,7 +419,7 @@ setInterval(()=>{if(IS_GUEST||!window._cur||!$('sing').classList.contains('on'))
   if(st===0||(d>10&&t>=d-0.4&&(st===1||st===2)))nextSong('ended-poll',window._cur.id)}catch(e){if(st===0)nextSong('ended-poll',window._cur.id)}
  maybeAutoplay()},1000);
 $('q').addEventListener('input',()=>{clearTimeout(debounceT);debounceT=setTimeout(()=>search(false),600)});$('q').onkeydown=e=>{if(e.key==='Enter'){clearTimeout(debounceT);search(true)}};
-$('nextBtn').onclick=nextSong;$('skipBtn').onclick=nextSong;$('now').ondblclick=()=>{if(window._cur){favs=[window._cur,...favs.filter(x=>x.id!==window._cur.id)];localStorage.setItem('kf',JSON.stringify(favs));$('now').textContent='⭐ Favourited! '+window._cur.title}};$('backHome').onclick=goHome;function goHome(){window._autoplayPending=false;$('loading').classList.remove('on');try{if(player)player.pauseVideo()}catch(e){}show('home');$('q').focus()}
+$('nextBtn').onclick=nextSong;$('skipBtn').onclick=nextSong;$('now').ondblclick=()=>{if(window._cur){favs=[window._cur,...favs.filter(x=>x.id!==window._cur.id)];localStorage.setItem('kf',JSON.stringify(favs));$('now').textContent='⭐ Favourited! '+window._cur.title}};$('backHome').onclick=()=>{if($('recPanel').classList.contains('on')){hideRecPanel();showHud();return}goHome()};function goHome(){hideRecPanel();window._autoplayPending=false;$('loading').classList.remove('on');try{if(player)player.pauseVideo()}catch(e){}show('home');$('q').focus()}
 window.__voiceCb=t=>{t=(t||'').trim();if(t){$('q').value=t;$('status').textContent='🎤 Heard: '+t;search(true)}else{$('status').textContent='🎤 Didn\'t hear that — tap 🎤 again, or hold remote mic and speak.';$('q').focus()}};
 $('micBtn').onclick=()=>{$('status').textContent='🎤 Listening… say the song or artist';
  if(window.AndroidSearch&&AndroidSearch.voiceSearch){try{AndroidSearch.voiceSearch();return}catch(e){}}
@@ -471,7 +471,7 @@ document.addEventListener('keydown',e=>{
   let panel=$('recPanel'),open=panel.classList.contains('on');
   if(e.key==='ArrowDown'&&!open){e.preventDefault();showRecPanel();return}
   if(open){
-   if(e.key==='Escape'){hideRecPanel();e.preventDefault();return}
+   if(e.key==='Escape'||e.key==='BrowserBack'||e.keyCode===4){hideRecPanel();showHud();e.preventDefault();return}
    let rc=ae&&ae.closest?ae.closest('.recCard'):null;
    if(rc){
     let cards=[...panel.querySelectorAll('.recCard')],ci=cards.indexOf(rc);
@@ -509,7 +509,7 @@ document.addEventListener('keydown',e=>{
  if(els[n]){focusEl(els[n]);e.preventDefault()}});
 let hudT=null;function showHud(){$('hud').classList.remove('hide');clearTimeout(hudT);hudT=setTimeout(()=>$('hud').classList.add('hide'),4000)}
 ['mousemove','touchstart','keydown'].forEach(ev=>document.addEventListener(ev,()=>{if($('sing').classList.contains('on'))showHud()},true));
-window.Karaoke={handleBack:()=>{if($('recPanel').classList.contains('on')){hideRecPanel();return true}if($('sing').classList.contains('on')){goHome();return true}return false}};
+window.Karaoke={handleBack:()=>{if($('recPanel').classList.contains('on')){hideRecPanel();showHud();return 'true'}if($('sing').classList.contains('on')){goHome();return 'true'}return 'false'}};
 function isFav(v){return favs.some(x=>x.id===v.id)}
 function toggleFav(v){favs=isFav(v)?favs.filter(x=>x.id!==v.id):[v,...favs].slice(0,50);localStorage.setItem('kf',JSON.stringify(favs));$('status').textContent=(isFav(v)?'★ Favourited ':'☆ Removed ')+v.title}
 $('pauseBtn').onclick=()=>{try{let st=player.getPlayerState();if(st===1){player.pauseVideo();$('pauseBtn').textContent='▶ Play'}else{player.playVideo();$('pauseBtn').textContent='⏸ Pause'}}catch(e){}};
