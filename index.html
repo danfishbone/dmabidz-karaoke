@@ -235,17 +235,18 @@ html,body{height:100dvh}#stage{height:100dvh}#sing{height:100dvh}#playerWrap{hei
 #playQr{background:#fff!important;padding:6px;opacity:1}
 #playQrCode{padding:10px;background:#fff!important}
 #playQrCode img,#playQrCode canvas{width:124px;height:124px;opacity:1!important;image-rendering:pixelated}
-.qrBadge{width:46px;box-sizing:border-box;padding:2px 1px;border-width:1px;letter-spacing:0;font-size:8px;line-height:1.05;border-radius:7px}
-#playQr .qrBadge{width:38px;font-size:7px}
+/* Badge width auto-fits text (fixed width cropped "dMabidz Studios"); still ~6% of QR area, H correction */
+.qrBadge{width:auto;min-width:max-content;box-sizing:border-box;padding:2px 6px;border-width:1px;letter-spacing:0;font-size:9px;line-height:1.1;border-radius:7px;overflow:visible;white-space:nowrap}
+#playQr .qrBadge{font-size:8px;padding:2px 5px}
 @media (orientation:portrait){
  #qr{padding:10px}#qr img,#qr canvas{width:104px;height:104px}
  #playQrCode{padding:8px}#playQrCode img,#playQrCode canvas{width:92px;height:92px}
- #qr .qrBadge{width:34px;font-size:6px}#playQr .qrBadge{width:30px;font-size:5.5px}
+ #qr .qrBadge{font-size:7px;padding:2px 5px}#playQr .qrBadge{font-size:6.5px;padding:1px 4px}
 }
 @media (orientation:landscape) and (max-height:540px){
  #qr{padding:8px}#qr img,#qr canvas{width:84px;height:84px}
  #playQrCode{padding:7px}#playQrCode img,#playQrCode canvas{width:80px;height:80px}
- #qr .qrBadge{width:28px;font-size:5px}#playQr .qrBadge{width:27px;font-size:5px}
+ #qr .qrBadge{font-size:6px;padding:1px 4px}#playQr .qrBadge{font-size:6px;padding:1px 4px}
 }
 @media (orientation:landscape) and (min-width:900px) and (min-height:541px){
  #qr{padding:14px}#qr img,#qr canvas{width:144px;height:144px}
