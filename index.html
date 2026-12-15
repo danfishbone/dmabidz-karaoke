@@ -50,7 +50,6 @@ button.alt{background:#3b1470}:focus{outline:5px solid #ffe600;outline-offset:2p
 </div>
 <!-- Screen 3 Settings drawer -->
 <div id="drawer"><h2 style="margin:0 0 10px">Settings</h2>
-<button class="alt" id="pasteBtn">Paste YouTube Link</button>
 <button class="alt" id="clearQ">Clear Queue</button><button class="alt" id="clearData">Clear History & Favourites</button>
 <button id="closeDrawer">Close</button>
 <p style="opacity:.85">📱 Phone typing: open the Amazon Fire TV app on your phone, connect to this Fire Stick, tap the search box — type/paste from your phone keyboard. If a QR code shows on the TV keyboard, scan it with your phone.</p><p style="opacity:.8">dMabidz Karaoke v2.4 hosted • Powered by dMabidz Studio • Fire TV + phone • 720p/1080p/4K auto-fit</p></div>
@@ -135,7 +134,6 @@ $('micBtn').onclick=()=>{$('status').textContent='🎤 Listening… say the song
 $('gear').onclick=()=>{$('drawer').classList.add('on');$('closeDrawer').focus()};
 $('closeDrawer').onclick=()=>{$('drawer').classList.remove('on');$('q').focus()};
 $('clearQ').onclick=()=>{queue=[];renderQ()};
-$('pasteBtn').onclick=()=>{let u=prompt('Paste YouTube link:');if(!u)return;let m=u.match(/(?:v=|youtu\.be\/|shorts\/)([\w-]{11})/);if(m){$('drawer').classList.remove('on');play({id:m[1],title:'Pasted song'})}};
 document.addEventListener('keydown',e=>{
  if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key)&&document.activeElement.tagName!=='INPUT'){
   let els=[...document.querySelectorAll('.screen.on button,.screen.on input,#drawer.on button')].filter(el=>el.offsetParent);
