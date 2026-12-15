@@ -60,11 +60,16 @@ body.host #partyText{display:none}body.host .safe,body.guest .safe{gap:8px!impor
 #sing.on #playQr.on{display:block}
 #playQr{background:rgba(255,255,255,.82)!important;color:#16042e;border-color:rgba(255,255,255,.35);padding:5px;border-radius:12px}#playQrCode{position:relative;background:rgba(255,255,255,.9);padding:4px;border-radius:12px;line-height:0;display:inline-block}
 #playQrCode img,#playQrCode canvas{width:clamp(72px,12vh,92px);height:clamp(72px,12vh,92px);display:block;opacity:.94}#playQr .qrBadge{font-size:9px;padding:2px 5px;border-width:1px}
-#upNext{right:1.5vw;top:1.5vh;display:none;width:min(340px,32vw);background:rgba(22,4,46,.42);border-color:rgba(255,77,255,.35);text-shadow:0 1px 6px #000,0 0 3px #000}
+#upNext{right:1.5vw;top:1.5vh;display:none;width:min(340px,32vw);background:rgba(22,4,46,.18);border-color:rgba(255,77,255,.22);box-shadow:none;text-shadow:0 1px 6px #000,0 0 3px #000,0 2px 10px rgba(0,0,0,.85)}
 #sing.on #upNext{display:block}
 #upNext h3{margin:0 0 7px;font-size:clamp(16px,2.6vh,24px);color:#ffe600}
 #upNext ol{margin:0;padding-left:1.35em;font-size:clamp(13px,2vh,19px);line-height:1.35}
-#upNext li{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#upNext li{white-space:nowrap;overflow:hidden}
+#upNext .mq{display:block;overflow:hidden;white-space:nowrap}
+#upNext .mqIn{display:inline-block;white-space:nowrap;will-change:transform}
+#upNext .mqIn.run{animation:mqRun var(--mqDur,8s) ease-in-out infinite alternate}
+@keyframes mqRun{0%,18%{transform:translateX(0)}82%,100%{transform:translateX(var(--mqShift,0))}}
+@media (prefers-reduced-motion:reduce){#upNext .mqIn.run{animation:none}#upNext li,#upNext .mq,#upNext .mqIn{white-space:normal}}
 #upNext .by{color:#ffd6ff;opacity:.92}
 #upNext .more,#upNext .empty{opacity:.88;font-size:clamp(13px,2vh,18px);margin-top:5px}
 body.guest #partyBtn,body.guest #gear,body.guest #hud,body.guest #drawer{display:none!important}
@@ -194,14 +199,28 @@ function renderUpNext(){
  let box=$('upNext');if(!box)return;
  let next=queue.slice(0,5);
  box.innerHTML=`<h3>⏭ Up Next (${queue.length})</h3>`+(next.length
-  ?`<ol>${next.map(v=>`<li>${esc(v.title)} <span class="by">— ${esc(v.addedBy||'Host')}</span></li>`).join('')}</ol>`+(queue.length>5?`<div class="more">+${queue.length-5} more in queue</div>`:'')
+  ?`<ol>${next.map(v=>`<li><span class="mq"><span class="mqIn">${esc(v.title)} <span class="by">— ${esc(v.addedBy||'Host')}</span></span></span></li>`).join('')}</ol>`+(queue.length>5?`<div class="more">+${queue.length-5} more in queue</div>`:'')
   :'<div class="empty">Queue empty — scan QR to add a song</div>');
+ requestAnimationFrame(layoutMarquees);
 }
+function layoutMarquees(){
+ document.querySelectorAll('#upNext .mq').forEach(mq=>{
+  let inner=mq.querySelector('.mqIn');if(!inner)return;
+  inner.classList.remove('run');inner.style.removeProperty('--mqShift');inner.style.removeProperty('--mqDur');
+  let overflow=inner.scrollWidth-mq.clientWidth;
+  if(overflow>4&&mq.clientWidth>0){
+   inner.style.setProperty('--mqShift',(-overflow-2)+'px');
+   inner.style.setProperty('--mqDur',Math.max(5,overflow/38+3).toFixed(1)+'s');
+   void inner.offsetWidth;inner.classList.add('run');
+  }
+ });
+}
+window.addEventListener('resize',()=>requestAnimationFrame(layoutMarquees));
 function renderQ(){saveQ();renderUpNext();let el=$('qlist');if(!queue.length){el.textContent='empty — tap + Queue on any song';return}
  el.innerHTML=queue.map((v,i)=>`<span class="qitem">${i+1}. ${esc(v.title)} — ${esc(v.addedBy||'Host')}${IS_GUEST?'':` <button data-q="play" data-i="${i}" title="Sing now">▶</button><button data-q="top" data-i="${i}" title="Move to top">⬆</button><button data-q="rm" data-i="${i}" title="Remove">✕</button>`}</span>`).join(' ');
  if(IS_GUEST)return;
  el.querySelectorAll('button').forEach(b=>b.onclick=()=>{let i=+b.dataset.i,v=queue[i];if(b.dataset.q==='rm'){queue.splice(i,1);partyRemove(v)}else if(b.dataset.q==='top'){queue.splice(i,1);queue.unshift(v);partyTop(v)}else{queue.splice(i,1);partyRemove(v);renderQ();play(v);return}renderQ()})}
-function play(v,auto){if(partyMode==='guest'){addToQueue(v);return}if(partyMode==='host'){partyNow(v);setTimeout(()=>checkCelebration(v.title),1200)}if(!auto){autoSkips=0;tried={}}window._cur=v;window._pending=null;recent=[v,...recent.filter(x=>x.id!==v.id)].slice(0,12);localStorage.setItem('kr',JSON.stringify(recent));show('sing');$('loading').classList.add('on');$('pauseBtn').textContent='⏸ Pause';$('starBtn').textContent=isFav(v)?'★':'☆';$('now').textContent='🎤 '+v.title;
+function play(v,auto){if(partyMode==='guest'){addToQueue(v);return}if(partyMode==='host'){partyNow(v);setTimeout(()=>checkCelebration(v.title),1200)}if(!auto){autoSkips=0;tried={}}window._cur=v;window._pending=null;recent=[v,...recent.filter(x=>x.id!==v.id)].slice(0,12);localStorage.setItem('kr',JSON.stringify(recent));show('sing');renderUpNext();$('loading').classList.add('on');$('pauseBtn').textContent='⏸ Pause';$('starBtn').textContent=isFav(v)?'★':'☆';$('now').textContent='🎤 '+v.title;
  if(playerReady&&player&&player.loadVideoById)player.loadVideoById(v.id);
  else if(window.YT&&YT.Player){window._pending=v;toast('Loading…',2500)}
  else $('player').innerHTML=`<iframe src="https://www.youtube.com/embed/${v.id}?autoplay=1&rel=0&enablejsapi=1&origin=${encodeURIComponent(location.origin)}&widget_referrer=${encodeURIComponent(location.href)}" allow="autoplay;encrypted-media" allowfullscreen></iframe>`;
