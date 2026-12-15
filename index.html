@@ -44,7 +44,17 @@ body.host #partyText{display:none}body.host .safe,body.guest .safe{gap:8px!impor
 #reactBar.on{display:flex}#reactBar button{flex:0 0 auto;min-height:44px}#reactBar input{flex:1 1 140px;min-height:44px}
 #floatLayer{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:30}
 .floatItem{position:absolute;right:3vw;bottom:14vh;font-size:clamp(34px,7vh,64px);font-weight:900;text-shadow:0 2px 12px #000;animation:floatUp 4s ease-out forwards;max-width:70vw}
-.floatItem.comment{font-size:clamp(20px,3.6vh,34px);background:rgba(22,4,46,.9);border:2px solid #ff4dff;border-radius:999px;padding:10px 20px;bottom:16vh;animation:shout 4s ease forwards}@keyframes shout{0%{transform:translateY(30px);opacity:0}12%{opacity:1;transform:none}85%{opacity:1}100%{opacity:0}}
+.floatItem.comment{font-family:"Arial Black",Arial,sans-serif;font-style:italic;letter-spacing:.5px;font-size:clamp(24px,4.4vh,42px);line-height:1.15;color:#fff7d6;background:linear-gradient(135deg,#ff2e88 0%,#ff5e3a 55%,#ffb300 100%);border:4px solid #fff3b0;border-radius:24px;padding:16px 26px;bottom:16vh;max-width:min(72vw,620px);overflow-wrap:anywhere;text-shadow:2px 2px 0 #7a003c,-1px -1px 0 #7a003c,0 4px 14px rgba(0,0,0,.65);box-shadow:0 0 0 4px #7a003c,0 0 34px rgba(255,94,58,.85),0 14px 34px rgba(0,0,0,.5);animation:shout 3.9s ease forwards;transform-origin:center}
+.floatItem.comment:before,.floatItem.comment:after{content:"✦";position:absolute;color:#ffe600;text-shadow:0 0 12px #ff8a00,2px 2px 0 #7a003c;pointer-events:none}
+.floatItem.comment:before{left:-18px;top:-24px;font-size:42px;transform:rotate(-18deg)}
+.floatItem.comment:after{right:-16px;bottom:-26px;font-size:38px;transform:rotate(20deg)}
+.floatItem.comment.explode{animation:commentExplode .75s ease-out forwards}
+.burstP{position:absolute;left:50%;top:50%;width:17px;height:17px;margin:-8px;border-radius:50%;pointer-events:none;z-index:3;box-shadow:0 0 12px currentColor;animation:burstFly .75s cubic-bezier(.17,.67,.35,1) forwards}
+.burstP.star{background:transparent!important;border-radius:0;font-size:36px;line-height:1;width:auto;height:auto;margin:-18px;text-shadow:0 0 16px currentColor}
+@keyframes shout{0%{transform:translateY(36px) scale(.55) rotate(-7deg);opacity:0}10%{transform:translateY(0) scale(1.12) rotate(2deg);opacity:1}16%{transform:scale(1) rotate(-2deg);opacity:1}78%{transform:scale(1) rotate(-2deg);opacity:1}84%{transform:scale(1.08) rotate(1deg);opacity:1}100%{transform:scale(1.08) rotate(1deg);opacity:1}}
+@keyframes commentExplode{0%{transform:scale(1.08) rotate(1deg);opacity:1;filter:brightness(1.25)}45%{transform:scale(1.45) rotate(-3deg);opacity:.95;filter:brightness(1.7)}100%{transform:scale(2.15) rotate(5deg);opacity:0;filter:blur(5px) brightness(2)}}
+@keyframes burstFly{0%{transform:translate(0,0) scale(1) rotate(0);opacity:1}100%{transform:translate(var(--bx),var(--by)) scale(.25) rotate(260deg);opacity:0}}
+@media (prefers-reduced-motion:reduce){.floatItem.comment,.floatItem.comment.explode{animation:shoutFade 3.9s ease forwards}.burstP{display:none}@keyframes shoutFade{0%,82%{opacity:1}100%{opacity:0}}}
 @keyframes floatUp{0%{transform:translateY(0);opacity:0}12%{opacity:1}100%{transform:translateY(-62vh);opacity:0}}
 
 #celebrate{position:fixed;inset:0;pointer-events:none;z-index:40;display:none;align-items:center;justify-content:center;flex-direction:column}
@@ -60,9 +70,9 @@ body.host #partyText{display:none}body.host .safe,body.guest .safe{gap:8px!impor
 #sing.on #playQr.on{display:block}
 #playQr{background:rgba(255,255,255,.82)!important;color:#16042e;border-color:rgba(255,255,255,.35);padding:5px;border-radius:12px}#playQrCode{position:relative;background:rgba(255,255,255,.9);padding:4px;border-radius:12px;line-height:0;display:inline-block}
 #playQrCode img,#playQrCode canvas{width:clamp(72px,12vh,92px);height:clamp(72px,12vh,92px);display:block;opacity:.94}#playQr .qrBadge{font-size:9px;padding:2px 5px;border-width:1px}
-#upNext{right:1.5vw;top:1.5vh;display:none;width:min(340px,32vw);background:rgba(22,4,46,.18);border-color:rgba(255,77,255,.22);box-shadow:none;text-shadow:0 1px 6px #000,0 0 3px #000,0 2px 10px rgba(0,0,0,.85)}
+#upNext{right:1.5vw;top:1.5vh;display:none;width:min(340px,32vw);color:rgba(255,255,255,.68);background:rgba(22,4,46,.18);border-color:rgba(255,77,255,.22);box-shadow:none;text-shadow:0 1px 6px #000,0 0 3px #000,0 2px 10px rgba(0,0,0,.85)}
 #sing.on #upNext{display:block}
-#upNext h3{margin:0 0 7px;font-size:clamp(16px,2.6vh,24px);color:#ffe600}
+#upNext h3{margin:0 0 7px;font-size:clamp(16px,2.6vh,24px);color:rgba(255,230,0,.72)}
 #upNext ol{margin:0;padding-left:1.35em;font-size:clamp(13px,2vh,19px);line-height:1.35}
 #upNext li{white-space:nowrap;overflow:hidden}
 #upNext .mq{display:block;overflow:hidden;white-space:nowrap}
@@ -70,8 +80,8 @@ body.host #partyText{display:none}body.host .safe,body.guest .safe{gap:8px!impor
 #upNext .mqIn.run{animation:mqRun var(--mqDur,8s) ease-in-out infinite alternate}
 @keyframes mqRun{0%,18%{transform:translateX(0)}82%,100%{transform:translateX(var(--mqShift,0))}}
 @media (prefers-reduced-motion:reduce){#upNext .mqIn.run{animation:none}#upNext li,#upNext .mq,#upNext .mqIn{white-space:normal}}
-#upNext .by{color:#ffd6ff;opacity:.92}
-#upNext .more,#upNext .empty{opacity:.88;font-size:clamp(13px,2vh,18px);margin-top:5px}
+#upNext .by{color:rgba(255,214,255,.68)}
+#upNext .more,#upNext .empty{color:rgba(255,255,255,.62);font-size:clamp(13px,2vh,18px);margin-top:5px}
 body.guest #partyBtn,body.guest #gear,body.guest #hud,body.guest #drawer{display:none!important}
 body.guest .safe{gap:8px!important;top:1.5vh;bottom:1.5vh}body.guest h1{font-size:22px}body.guest #chips{display:none}body.guest .card img{aspect-ratio:16/7}body.guest #queue{max-height:11vh}body.guest #partyBar{padding:7px 12px}body.guest #roomCode{font-size:24px;display:inline-block;margin-left:8px}body.guest #partyInfo{font-size:14px}
 @media (orientation:portrait){#upNext{width:min(300px,52vw)}#playQrCode img,#playQrCode canvas{width:76px;height:76px}#qr img,#qr canvas{width:128px;height:128px}#partyBar{padding:6px 10px}#reactBar button{min-height:42px;padding:4px 10px}#queue{max-height:10vh}}
@@ -307,6 +317,13 @@ function partyNow(v){if(partyRef)partyRef.child('nowPlaying').set({id:v.id,title
 function floatItem(text,isComment){
  if(!reactionsOn)return;let d=document.createElement('div');d.className='floatItem'+(isComment?' comment':'');
  d.textContent=text;d.style.right=(2+Math.random()*6)+'vw';$('floatLayer').appendChild(d);
+ if(isComment)setTimeout(()=>{if(!d.isConnected)return;d.classList.add('explode');
+  let colors=['#ffe600','#ff2e88','#ff8a00','#ffffff','#ff4dff'];
+  for(let i=0;i<26;i++){let p=document.createElement('span'),a=Math.random()*Math.PI*2,dist=90+Math.random()*190;
+   p.className='burstP'+(i%3===0?' star':'');if(i%3===0)p.textContent='✦';
+   p.style.background=colors[i%colors.length];p.style.color=colors[i%colors.length];
+   p.style.setProperty('--bx',Math.cos(a)*dist+'px');p.style.setProperty('--by',Math.sin(a)*dist+'px');
+   d.appendChild(p)}},3000);
  setTimeout(()=>d.remove(),4200)}
 function sendReaction(text,isComment){
  if(!partyRef)return;let now=Date.now();
