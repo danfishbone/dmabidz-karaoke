@@ -159,14 +159,16 @@ function onPlayerError(e){
  // 101/150/152 = embedding disabled, 100 = gone/private, 2/5 = bad/html5 error
  if(autoSkips>=8){toast('😕 Those videos can\'t play here. Press Back and pick another song.',6000);return}
  let nxt=null;
- while(queue.length&&!nxt){let v=queue.shift();partyRemove(v);if(!tried[v.id]&&!bad.includes(v.id))nxt=v}
+ while(queue.length&&!nxt){let v=queue.shift();if(window._partyRemove)window._partyRemove(v);if(!tried[v.id]&&!bad.includes(v.id))nxt=v}
  renderQ();
  if(!nxt&&window._items){let i=window._items.findIndex(v=>cur&&v.id===cur.id);
   for(let k=1;k<=window._items.length;k++){let v=window._items[(i+k)%window._items.length];if(v&&!tried[v.id]&&!bad.includes(v.id)){nxt=v;break}}}
  if(nxt){autoSkips++;toast('⚠ That video can\'t play here — trying next song…');setTimeout(()=>play(nxt,true),900)}
  else toast('😕 This video can\'t play here. Tap YouTube ▶ or Back.',6000);
 }
-function onYouTubeIframeAPIReady(){player=new YT.Player('player',{height:'100%',width:'100%',playerVars:{autoplay:1,rel:0,playsinline:1,origin:location.origin,widget_referrer:location.href},events:{onReady:()=>{playerReady=true;if(window._pending)play(window._pending,true)},onStateChange:e=>{if(e.data===YT.PlayerState.PLAYING){autoSkips=0;$('loading').classList.remove('on');$('toast').classList.remove('on')}if(e.data===YT.PlayerState.ENDED)nextSong()},onError:onPlayerError}})}
+function ensurePlayer(){if(player||!(window.YT&&YT.Player))return;try{player=new YT.Player('player',{height:'100%',width:'100%',playerVars:{autoplay:1,rel:0,playsinline:1,origin:location.origin,widget_referrer:location.href},events:{onReady:()=>{playerReady=true;if(window._pending){let v=window._pending;window._pending=null;play(v,true)}},onStateChange:e=>{if(e.data===1){autoSkips=0;window._curPlaying=true;$('loading').classList.remove('on');$('toast').classList.remove('on')}if(e.data===0)nextSong('ended')},onError:onPlayerError}})}catch(e){player=null}}
+function onYouTubeIframeAPIReady(){ensurePlayer()}
+setInterval(ensurePlayer,1000);
 let searchSeq=0,debounceT=null;const searchCbs={};
 window.__searchCb=(id,json)=>{let cb=searchCbs[id];delete searchCbs[id];if(cb)cb(json)};
 function fetchT(url,ms){let c=('AbortController' in window)?new AbortController():null;let t=c?setTimeout(()=>c.abort(),ms||5000):null;
@@ -201,8 +203,8 @@ async function search(focusFirst){
 
 function renderCards(list,thumb){
  $('results').innerHTML=list.map((v,i)=>`<div class="card" tabindex="0"><img draggable="false" alt="" src="https://i.ytimg.com/vi/${v.id}/${thumb||'hqdefault'}.jpg"><div style="flex:1;min-width:0"><b>${esc(v.title)}</b><span>${esc(v.author||'')}</span><div class="row">${IS_GUEST?`<button data-a="q" data-i="${i}">+ Add to Queue</button>`:`<button data-a="sing" data-i="${i}">▶ Sing</button><button class="alt" data-a="q" data-i="${i}">+ Queue</button><button class="alt" data-a="fav" data-i="${i}">${isFav(v)?'★':'☆'}</button>`}</div></div></div>`).join('');
- document.querySelectorAll('#results button').forEach(b=>b.onclick=()=>{let v=list[+b.dataset.i];if(b.dataset.a==='sing'&&!IS_GUEST)play(v);else if(b.dataset.a==='fav'&&!IS_GUEST){toggleFav(v);b.textContent=isFav(v)?'★':'☆'}else addToQueue(v)});
- document.querySelectorAll('#results .card').forEach((c,i)=>c.onclick=e=>{if(e.target.tagName!=='BUTTON'){if(IS_GUEST)addToQueue(list[i]);else play(list[i])}});
+ document.querySelectorAll('#results button').forEach(b=>b.onclick=()=>{let v=list[+b.dataset.i];if(b.dataset.a==='sing'&&!IS_GUEST)play(v);else if(b.dataset.a==='fav'&&!IS_GUEST){toggleFav(v);b.textContent=isFav(v)?'★':'☆'}else if(window._addToQueue)window._addToQueue(v)});
+ document.querySelectorAll('#results .card').forEach((c,i)=>c.onclick=e=>{if(e.target.tagName!=='BUTTON'){if(IS_GUEST){if(window._addToQueue)window._addToQueue(list[i])}else play(list[i])}});
 }
 function saveQ(){localStorage.setItem('kq',JSON.stringify(queue))}
 function renderUpNext(){
@@ -227,13 +229,19 @@ function layoutMarquees(){
 }
 window.addEventListener('resize',()=>requestAnimationFrame(layoutMarquees));
 function renderQ(){saveQ();renderUpNext();let el=$('qlist');if(!queue.length){el.textContent='empty — tap + Queue on any song';return}
- el.innerHTML=queue.map((v,i)=>`<span class="qitem">${i+1}. ${esc(v.title)} — ${esc(v.addedBy||'Host')}${IS_GUEST?'':` <button data-q="play" data-i="${i}" title="Sing now">▶</button><button data-q="top" data-i="${i}" title="Move to top">⬆</button><button data-q="rm" data-i="${i}" title="Remove">✕</button>`}</span>`).join(' ');
- if(IS_GUEST)return;
- el.querySelectorAll('button').forEach(b=>b.onclick=()=>{let i=+b.dataset.i,v=queue[i];if(b.dataset.q==='rm'){queue.splice(i,1);partyRemove(v)}else if(b.dataset.q==='top'){queue.splice(i,1);queue.unshift(v);partyTop(v)}else{queue.splice(i,1);partyRemove(v);renderQ();play(v);return}renderQ()})}
-function play(v,auto){if(partyMode==='guest'){addToQueue(v);return}if(partyMode==='host'){partyNow(v);setTimeout(()=>checkCelebration(v.title),1200)}if(!auto){autoSkips=0;tried={}}window._cur=v;window._pending=null;recent=[v,...recent.filter(x=>x.id!==v.id)].slice(0,12);localStorage.setItem('kr',JSON.stringify(recent));show('sing');renderUpNext();$('loading').classList.add('on');$('pauseBtn').textContent='⏸ Pause';$('starBtn').textContent=isFav(v)?'★':'☆';$('now').textContent='🎤 '+v.title;
- if(playerReady&&player&&player.loadVideoById)player.loadVideoById(v.id);
- else if(window.YT&&YT.Player){window._pending=v;toast('Loading…',2500)}
- else $('player').innerHTML=`<iframe src="https://www.youtube.com/embed/${v.id}?autoplay=1&rel=0&enablejsapi=1&origin=${encodeURIComponent(location.origin)}&widget_referrer=${encodeURIComponent(location.href)}" allow="autoplay;encrypted-media" allowfullscreen></iframe>`;
+ el.innerHTML=queue.map((v,i)=>{let own=!IS_GUEST||(window._partyUid&&v.uid===window._partyUid);let bump=own?` <button data-q="up" data-i="${i}" title="Bump up" ${i===0?'disabled':''}>⬆</button><button data-q="down" data-i="${i}" title="Bump down" ${i===queue.length-1?'disabled':''}>⬇</button>`:'';return `<span class="qitem">${i+1}. ${esc(v.title)} — ${esc(v.addedBy||'Host')}${bump}${IS_GUEST?'':` <button data-q="play" data-i="${i}" title="Sing now">▶</button><button data-q="top" data-i="${i}" title="Move to top">⏫</button><button data-q="rm" data-i="${i}" title="Remove">✕</button>`}</span>`}).join(' ');
+ el.querySelectorAll('button').forEach(b=>b.onclick=()=>{let i=+b.dataset.i,v=queue[i];if(!v)return;if(b.dataset.q==='up'||b.dataset.q==='down'){bumpQ(i,b.dataset.q==='up'?-1:1);return}if(IS_GUEST)return;if(b.dataset.q==='rm'){queue.splice(i,1);if(window._partyRemove)window._partyRemove(v)}else if(b.dataset.q==='top'){queue.splice(i,1);queue.unshift(v);if(window._partyTop)window._partyTop(v)}else{queue.splice(i,1);if(window._partyRemove)window._partyRemove(v);renderQ();play(v);return}renderQ()})}
+function bumpQ(i,dir){let j=i+dir;if(j<0||j>=queue.length)return;let v=queue[i];if(IS_GUEST&&!(window._partyUid&&v.uid===window._partyUid)){$('status').textContent='⬆⬇ You can only bump your own songs';return}
+ let ord=x=>(x.order||x.ts||0),no;
+ if(dir<0)no=i>=2?(ord(queue[i-2])+ord(queue[i-1]))/2:ord(queue[i-1])-1000;
+ else no=i+2<queue.length?(ord(queue[i+1])+ord(queue[i+2]))/2:ord(queue[i+1])+1000;
+ if(no===ord(v))no=ord(v)+dir*0.5;
+ queue.splice(i,1);queue.splice(j,0,v);v.order=no;renderQ();
+ if(window._partyBump)window._partyBump(v,no);$('status').textContent=(dir<0?'⬆ Bumped up: ':'⬇ Bumped down: ')+v.title}
+function play(v,auto){if(IS_GUEST){if(window._addToQueue)window._addToQueue(v);return}if(window._partyNow)window._partyNow(v);if(window._checkCelebration)setTimeout(()=>window._checkCelebration(v.title),1200);window._curPlaying=true;window._playSeq=(window._playSeq||0)+1;if(!auto){autoSkips=0;tried={}}window._cur=v;window._pending=null;recent=[v,...recent.filter(x=>x.id!==v.id)].slice(0,12);localStorage.setItem('kr',JSON.stringify(recent));show('sing');renderUpNext();$('loading').classList.add('on');$('pauseBtn').textContent='⏸ Pause';$('starBtn').textContent=isFav(v)?'★':'☆';$('now').textContent='🎤 '+v.title;
+ ensurePlayer();
+ if(playerReady&&player&&player.loadVideoById){try{player.loadVideoById(v.id)}catch(e){}let seq=window._playSeq;setTimeout(()=>{try{if(seq===window._playSeq&&player.getPlayerState()!==1)player.playVideo()}catch(e){}},600)}
+ else{window._pending=v;toast('Loading…',2500)}
 showHud();
  // v2.1: embed blocked for all songs in WebView (no real HTTPS origin) -> native YouTube app primary.
  // Queue stays saved; press Back from YouTube, then Next here for queued song.
@@ -242,7 +250,19 @@ showHud();
 function openYouTube(){let v=window._cur;if(!v)return;
  if(window.AndroidSearch&&AndroidSearch.openYouTube){try{AndroidSearch.openYouTube(v.id);return}catch(e){}}
  window.open('https://www.youtube.com/watch?v='+v.id,'_blank')}
-function nextSong(){if(IS_GUEST)return;window._curPlaying=false;try{if(player)player.stopVideo()}catch(e){}let v=queue.shift();if(v)partyRemove(v);renderQ();if(v)play(v);else{window._cur=null;show('home');$('q').focus()}}
+function nextSong(src){if(IS_GUEST)return;let now=Date.now();if(window._advancing&&now-window._advancing<1200)return;window._advancing=now;
+ let v=queue.shift();if(v&&window._partyRemove)window._partyRemove(v);renderQ();
+ if(v){toast('⏭ Next: '+v.title,2500);play(v,true)}
+ else{window._cur=null;window._curPlaying=false;try{if(player)player.stopVideo()}catch(e){}show('home');$('q').focus()}}
+function playerState(){try{return player&&player.getPlayerState?player.getPlayerState():-99}catch(e){return -99}}
+function maybeAutoplay(){if(IS_GUEST||!queue.length||window._advancing&&Date.now()-window._advancing<1200)return;
+ let st=playerState(),idle=!window._cur||st===0||st===-1||st===5||st===-99;
+ if(idle&&($('home').classList.contains('on')||!window._cur))nextSong('auto')}
+/* ended backup poll: ENDED event can be missed in WebView */
+setInterval(()=>{if(IS_GUEST||!window._cur||!$('sing').classList.contains('on'))return;let st=playerState();
+ try{let d=player&&player.getDuration?player.getDuration():0,t=player&&player.getCurrentTime?player.getCurrentTime():0;
+  if(st===0||(d>10&&t>=d-0.4&&(st===1||st===2)))nextSong('ended-poll')}catch(e){if(st===0)nextSong('ended-poll')}
+ maybeAutoplay()},1000);
 $('q').addEventListener('input',()=>{clearTimeout(debounceT);debounceT=setTimeout(()=>search(false),600)});$('q').onkeydown=e=>{if(e.key==='Enter'){clearTimeout(debounceT);search(true)}};
 $('nextBtn').onclick=nextSong;$('skipBtn').onclick=nextSong;$('ytBtn').onclick=openYouTube;$('now').ondblclick=()=>{if(window._cur){favs=[window._cur,...favs.filter(x=>x.id!==window._cur.id)];localStorage.setItem('kf',JSON.stringify(favs));$('now').textContent='⭐ Favourited! '+window._cur.title}};$('backHome').onclick=goHome;function goHome(){$('loading').classList.remove('on');try{if(player)player.pauseVideo()}catch(e){}show('home');$('q').focus()}
 window.__voiceCb=t=>{t=(t||'').trim();if(t){$('q').value=t;$('status').textContent='🎤 Heard: '+t;search(true)}else{$('status').textContent='🎤 Didn\'t hear that — tap 🎤 again, or hold remote mic and speak.';$('q').focus()}};
@@ -251,7 +271,7 @@ $('micBtn').onclick=()=>{$('status').textContent='🎤 Listening… say the song
  $('status').textContent='🎤 Hold your Fire Stick remote mic button and say the song.';$('q').focus()};
 $('gear').onclick=()=>{$('drawer').classList.add('on');$('closeDrawer').focus()};
 $('closeDrawer').onclick=()=>{$('drawer').classList.remove('on');$('q').focus()};
-$('clearQ').onclick=()=>{if(IS_GUEST)return;if(partyMode==='host'&&partyRef)partyRef.child('queue').remove();queue=[];renderQ()};
+$('clearQ').onclick=()=>{if(IS_GUEST)return;if(window._partyClear)window._partyClear();queue=[];renderQ()};
 function focusEl(el){if(!el)return;try{el.focus({preventScroll:true})}catch(e){el.focus()}
  let card=el.closest?el.closest('#results .card'):null,box=$('results');
  if(card&&box){let top=card.offsetTop-box.offsetTop,bot=top+card.offsetHeight;
@@ -311,8 +331,11 @@ function addToQueue(v){
    .then(()=>{$('status').textContent='Queued ✓ '+v.title}).catch(e=>{$('status').textContent='⚠ Queue failed: '+e.message});
   return}
  queue.push(v);renderQ();$('status').textContent='Queued ✓ '+v.title}
+window._addToQueue=addToQueue;window._partyClear=()=>{if(partyRef)partyRef.child('queue').remove().catch(()=>{})};
 function partyRemove(v){if(partyRef&&v&&v._key)partyRef.child('queue/'+v._key).remove().catch(()=>{})}
 function partyTop(v){if(partyRef&&v&&v._key)partyRef.child('queue/'+v._key+'/order').set(Date.now()-1e9).catch(()=>{})}
+window._partyNow=partyNow;window._partyBump=(v,no)=>{if(partyRef&&v&&v._key)partyRef.child('queue/'+v._key+'/order').set(no).catch(e=>{$('status').textContent='⚠ Bump failed: '+e.message})};
+window._partyRemove=partyRemove;window._partyTop=partyTop;
 function partyNow(v){if(partyRef)partyRef.child('nowPlaying').set({id:v.id,title:String(v.title||'').slice(0,140),ts:Date.now()}).catch(()=>{})}
 function floatItem(text,isComment){
  if(!reactionsOn)return;let d=document.createElement('div');d.className='floatItem'+(isComment?' comment':'');
@@ -359,7 +382,7 @@ async function initParty(){
  try{
   if(!window.firebase)throw new Error('Firebase failed to load');
   if(!firebase.apps.length)firebase.initializeApp(FB);
-  let cred=await firebase.auth().signInAnonymously();partyUid=cred.user.uid;
+  let cred=await firebase.auth().signInAnonymously();partyUid=cred.user.uid;window._partyUid=partyUid;renderQ();
   partyRef=firebase.database().ref('rooms/'+roomCode);
   if(partyMode==='host'){
    let snap=await partyRef.child('meta').once('value');
@@ -374,7 +397,7 @@ async function initParty(){
   partyRef.child('queue').on('value',s=>{
    let items=[];s.forEach(c=>{let v=c.val();v._key=c.key;items.push(v)});
    items.sort((a,b)=>(a.order||a.ts||0)-(b.order||b.ts||0));queue=items;renderQ();
-   if(partyMode==='host'&&queue.length&&$('home').classList.contains('on')&&!window._curPlaying){window._curPlaying=true;nextSong()}});
+   if(partyMode==='host')maybeAutoplay()});
   partyRef.child('nowPlaying').on('value',s=>{let v=s.val();
    if(partyMode==='guest'&&v)$('status').textContent='🎤 Now singing: '+v.title});
   // reactions: only new ones float on host (and guest sees own via local echo skip)
@@ -407,7 +430,7 @@ function detectCelebration(text){
  if(/wedding|kasal|just married|newlywed/.test(t))return['wedding','💍 Congratulations!'];
  if(/congrat|congrats|graduat|promotion|new job|baby shower/.test(t))return['congrats','🎉 Congratulations!'];
  return null}
-function checkCelebration(text){let d=detectCelebration(text);if(d)celebrate(d[0],d[1])}
+function checkCelebration(text){let d=detectCelebration(text);if(d)celebrate(d[0],d[1])}window._checkCelebration=checkCelebration;
 
 // track playing for host autoplay
 setInterval(()=>{try{window._curPlaying=!!(player&&player.getPlayerState&&player.getPlayerState()===1)}catch(e){}},2000);
