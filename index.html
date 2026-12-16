@@ -297,6 +297,7 @@ body.recOpen #hud{display:none!important}
 .recCard{flex:0 0 300px;padding:6px;gap:8px}
 .recCard img{width:72px}
 .recCard b{font-size:14px}.recCard span{display:none}
+.recMore{flex:0 0 150px;display:flex;align-items:center;justify-content:center;text-align:center;opacity:.85;font-size:14px;padding:8px}
 .recCard .row{margin-top:4px;gap:6px}.recCard button{min-height:36px;font-size:14px;padding:4px 12px}
 @media (orientation:portrait){
  body.recOpen #playerWrap{height:calc(100dvh - 132px)!important}
@@ -516,39 +517,216 @@ function focusEl(el){if(!el)return;try{el.focus({preventScroll:true})}catch(e){e
  if(card&&box){let top=card.offsetTop-box.offsetTop,bot=top+card.offsetHeight;
   if(top<box.scrollTop)box.scrollTop=top-6;else if(bot>box.scrollTop+box.clientHeight)box.scrollTop=bot-box.clientHeight+6}
  else if(el.scrollIntoView)el.scrollIntoView({block:'nearest'})}
-/* ✨ Recommended songs panel: ArrowDown while playing */
-function hideRecPanel(){let p=$('recPanel');if(p)p.classList.remove('on');document.body.classList.remove('recOpen')}
+/* ✨ Smart Recommended (ArrowDown while playing):
+   - Same genre/artist vibe as current song + favourites + history (profile),
+     NOT the last search results and never duplicate versions of a song
+     already searched / playing / queued / favourited / in history.
+   - Infinite scroll: scrolling (touch/wheel) or D-pad near the end loads
+     more fresh picks from rotating genre/artist seed searches.
+   - Auto-hides after 6s with no selection/navigation/scrolling. */
+let recHideT=null,recObserver=null;
+function armRecAutoHide(){clearTimeout(recHideT);recHideT=setTimeout(()=>{let p=$('recPanel');if(p&&p.classList.contains('on')){hideRecPanel();showHud()}},6000)}
+function hideRecPanel(){clearTimeout(recHideT);if(recObserver){recObserver.disconnect();recObserver=null}let p=$('recPanel');if(p)p.classList.remove('on');document.body.classList.remove('recOpen')}
 window.hideRecPanel=hideRecPanel;
-function renderRec(list){
- window._recItems=list;let panel=$('recPanel');
- panel.innerHTML='<h3>✨ Recommended for you <span style="opacity:.75;font-size:.75em">⬆ close</span></h3>'+(list.length
-  ?'<div class="recGrid">'+list.map((v,i)=>`<div class="recCard"><img draggable="false" alt="" src="https://i.ytimg.com/vi/${v.id}/mqdefault.jpg"><div style="flex:1;min-width:0"><b>${esc(v.title)}</b><span>${esc(v.author||'')}</span><div class="row"><button data-r="sing" data-i="${i}">▶ Sing</button><button class="alt" data-r="q" data-i="${i}">+ Queue</button></div></div></div>`).join('')+'</div>'
-  :'<div style="opacity:.85">No picks yet — search a song first, then ⬇ here.</div>');
- panel.querySelectorAll('button').forEach(b=>b.onclick=()=>{let v=list[+b.dataset.i];if(!v)return;rememberSearch($('q').value);
-  if(b.dataset.r==='sing'){hideRecPanel();play(v)}else{if(window._addToQueue)window._addToQueue(v);toast('➕ Queued: '+v.title,2500)}});
+function recNorm(s){return String(s||'').toLowerCase().replace(/\([^)]*\)|\[[^\]]*\]/g,' ').replace(/karaoke|instrumental|minus one|lyrics?|official|video|audio|backing track|sing along|cover version|hd|4k/g,' ').replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim()}
+function recTitleKey(v){let t=recNorm(v&&v.title),au=recNorm(v&&v.author);
+ if(au)au.split(' ').forEach(w=>{if(w.length>2)t=t.replace(new RegExp('\\b'+w+'\\b','g'),' ')});
+ let stop={the:1,a:1,an:1,and:1,of:1,to:1,by:1,feat:1,ft:1,version:1};
+ let toks=t.split(' ').filter(w=>w&&!stop[w]);
+ return [...new Set(toks)].sort().join(' ')}
+function recSegments(v){return String((v&&v.title)||'').replace(/\([^)]*\)|\[[^\]]*\]/g,' ').split(/\s[-–—]\s/).map(s=>s.trim()).filter(s=>s.length>=2&&s.length<=42&&!/karaoke|instrumental|lyrics/i.test(s))}
+const REC_GENRES=[
+ ['Bisaya',/bisaya|cebuano|visayan|yoyoy villame|max surban|missing filemon|franco|junior kilat/],
+ ['OPM Tagalog',/\bopm\b|tagalog|pinoy|eraserheads|rivermaya|parokya|aegis|regine velasquez|moira|sarah geronimo|yeng constantino|kitchie nadal|imago|sponge cola|callalily|silent sanctuary|ben&ben|sb19/],
+ ['80s',/\b80s\b|198[0-9]|air supply|bon jovi|journey|foreigner|reo speedwagon|toto|heart|roxette|rick astley|wham|abba|bee gees/],
+ ['90s',/\b90s\b|199[0-9]|backstreet|westlife|boyzone|spice girls|celine dion|mariah|whitney|alanis|shania/],
+ ['rock',/\brock\b|metal|nirvana|metallica|guns n|ac\/dc|\bqueen\b|led zeppelin|eagles|creed|linkin|slipknot|disturbed|godsmack/],
+ ['country',/country|kenny rogers|dolly parton|john denver|shania twain|garth|alan jackson/],
+ ['acoustic',/acoustic|unplugged|guitar cover/],
+ ['love songs',/love song|ballad|romantic|wedding song|harana/],
+ ['dance',/dance|disco|\bedm\b|house music|techno/],
+ ['hip hop',/hip hop|\brap\b|eminem|gloc/],
+ ['oldies',/oldies|\b50s\b|\b60s\b|\b70s\b|elvis|beatles|sinatra|platters|carpenters/],
+ ['R&B soul',/r&b|\bsoul\b|usher|beyonce|alicia keys|john legend/]
+];
+function recProfile(){
+ let prof=[],cur=window._cur;
+ if(cur)prof.push({v:cur,w:4});
+ (favs||[]).slice(0,20).forEach((v,i)=>prof.push({v,w:Math.max(1.5,3-i*0.08)}));
+ (recent||[]).slice(0,12).forEach((v,i)=>prof.push({v,w:Math.max(0.8,2-i*0.1)}));
+ (queue||[]).slice(0,10).forEach(v=>prof.push({v,w:1.5}));
+ let genreScore={};
+ prof.forEach(({v,w})=>{let txt=((v.title||'')+' '+(v.author||'')).toLowerCase();
+  REC_GENRES.forEach(([name,re])=>{if(re.test(txt))genreScore[name]=(genreScore[name]||0)+w})});
+ let genres=Object.entries(genreScore).sort((a,b)=>b[1]-a[1]).map(e=>e[0]);
+ // artist = title segment repeated across profile, or a clean non-karaoke channel name
+ let segCount={},segW={};
+ prof.forEach(({v,w})=>{recSegments(v).forEach(s=>{let k=s.toLowerCase();segCount[k]=(segCount[k]||0)+1;segW[k]=(segW[k]||0)+w});
+  let au=String(v.author||'').trim();
+  if(au&&au.length<=42&&!/karaoke|instrumental|lyrics|minus one|official|music|channel|sing king|acousticheaven|starmaker/i.test(au)){let k=au.toLowerCase();segCount[k]=(segCount[k]||0)+1;segW[k]=(segW[k]||0)+w}});
+ let artists=Object.keys(segCount).filter(k=>segCount[k]>=2).sort((a,b)=>segW[b]-segW[a]).slice(0,3)
+  .map(k=>k.replace(/\b\w/g,c=>c.toUpperCase()));
+ return {prof,genres,artists};
 }
+function recExcludeSets(){
+ let ids=new Set(),keys=new Set();
+ let add=v=>{if(v&&v.id){ids.add(v.id);let k=recTitleKey(v);if(k)keys.add(k)}};
+ add(window._cur);(queue||[]).forEach(add);(favs||[]).forEach(add);(recent||[]).forEach(add);
+ (window._items||[]).forEach(add); // never repeat what was just searched
+ (bad||[]).forEach(id=>ids.add(id));
+ try{(J('kap','[]')||[]).forEach(id=>ids.add(id))}catch(e){}
+ let q=recNorm($('q')&&$('q').value);
+ return {ids,keys,q};
+}
+function recSeeds(profile){
+ let base=[];
+ profile.genres.slice(0,2).forEach(g=>base.push(g+' karaoke hits'));
+ profile.artists.slice(0,2).forEach(a=>base.push(a+' karaoke hits'));
+ if(profile.genres[2])base.push(profile.genres[2]+' karaoke hits');
+ let cur=window._cur;
+ if(cur){let seg=recSegments(cur);if(seg.length)base.push('songs like '+seg.join(' ')+' karaoke')}
+ if(!base.length)base=['OPM Tagalog karaoke hits','Bisaya karaoke hits','80s karaoke hits','love songs karaoke'];
+ base=[...new Set(base)];
+ // rotate variations for infinite scroll: each round searches a fresh phrasing
+ let mods=['',' best',' classics',' favorites',' vol 2',' collection',' greatest hits',' sing along'];
+ let seeds=[];
+ mods.forEach(m=>base.forEach(b=>seeds.push(b+m)));
+ return {base,seeds};
+}
+function recScore(v,profile,seedIdx){
+ let txt=((v.title||'')+' '+(v.author||'')).toLowerCase(),s=Math.max(0,6-seedIdx);
+ profile.genres.slice(0,3).forEach((g,i)=>{let re=(REC_GENRES.find(x=>x[0]===g)||[])[1];if(re&&re.test(txt))s+=(3-i)*3});
+ profile.artists.forEach(a=>{if(txt.includes(a.toLowerCase()))s+=5});
+ if(/karaoke|instrumental|minus one/.test(txt))s+=2;
+ if(/full album|playlist|compilation|nonstop|medley|1 hour|2 hours|3 hours/.test(txt))s-=8;
+ if(v.dur&&+v.dur>620)s-=8;
+ return s;
+}
+function recPick(cands,state,want){
+ let out=[],perArtist={};
+ cands.sort((a,b)=>b._score-a._score);
+ for(let pass=0;pass<2&&out.length<want;pass++){
+  for(let v of cands){
+   if(out.length>=want)break;
+   if(state.ids.has(v.id))continue;
+   let k=recTitleKey(v);if(!k||state.keys.has(k))continue;
+   if(state.q&&k.length>3&&(k.includes(state.q)||state.q.includes(k)))continue;
+   let seg=(recSegments(v)[0]||v.author||'').toLowerCase();
+   if(pass===0&&(perArtist[seg]||0)>=2)continue;
+   perArtist[seg]=(perArtist[seg]||0)+1;
+   state.ids.add(v.id);state.keys.add(k);out.push(v);
+  }
+ }
+ return out;
+}
+async function recFetchBatch(state,want){
+ let cands=[],tries=0;
+ while(cands.length<want*2&&state.seedIdx<state.seeds.length&&tries<3){
+  let batch=state.seeds.slice(state.seedIdx,state.seedIdx+2);state.seedIdx+=batch.length;tries++;
+  let results=await Promise.all(batch.map(async(seed,i)=>{
+   try{let items=await fetchItems(/karaoke/i.test(seed)?seed:seed+' karaoke');
+    return (items||[]).map(v=>({...v,_score:recScore(v,state.profile,state.seedIdx-batch.length+i)}))}catch(e){return[]}}));
+  results.forEach(r=>cands.push(...r));
+  if(recPick([...cands],{ids:new Set(state.ids),keys:new Set(state.keys),q:state.q},want).length>=want)break;
+ }
+ return recPick(cands,state,want);
+}
+function recCardHtml(v,i){
+ return `<div class="recCard"><img draggable="false" alt="" src="https://i.ytimg.com/vi/${v.id}/mqdefault.jpg"><div style="flex:1;min-width:0"><b>${esc(v.title)}</b><span>${esc(v.author||'')}</span><div class="row"><button data-r="sing" data-i="${i}">▶ Sing</button><button class="alt" data-r="q" data-i="${i}" ${v._queued?'disabled':''}>${v._queued?'✓ Queued':'+ Queue'}</button></div></div></div>`;
+}
+function bindRecButtons(scope){
+ scope.querySelectorAll('button[data-r]').forEach(b=>{if(b._bound)return;b._bound=true;b.onclick=()=>{
+  armRecAutoHide();
+  let v=(window._recItems||[])[+b.dataset.i];if(!v)return;
+  if(b.dataset.r==='sing'){hideRecPanel();play(v)}
+  else if(!v._queued){v._queued=true;b.disabled=true;b.textContent='✓ Queued';
+   if(window._addToQueue)window._addToQueue(v);toast('➕ Queued: '+v.title,2500)}}});
+}
+function renderRec(list,label,loading){
+ window._recItems=list;let panel=$('recPanel');
+ panel.innerHTML='<h3>✨ Recommended'+(label?' <span style="opacity:.75;font-size:.8em">'+esc(label)+'</span>':'')+' <span style="opacity:.75;font-size:.75em">⬆ close · scroll for more</span></h3>'
+  +(list.length?'<div class="recGrid">'+list.map(recCardHtml).join('')+'<div class="recMore" id="recMore">'+(loading?'⏳ Loading more…':'⬇ Scroll for more')+'</div></div>'
+   :'<div style="opacity:.85">'+(loading?'⏳ Finding same-genre picks from your favourites & history…':'No picks yet — sing a few songs first, then ⬇ here.')+'</div>');
+ bindRecButtons(panel);
+ let grid=panel.querySelector('.recGrid');
+ if(grid){
+  grid.onscroll=()=>{if(grid.scrollLeft+grid.clientWidth>grid.scrollWidth-420){armRecAutoHide();loadMoreRec()}};
+  let sentinel=panel.querySelector('#recMore');
+  if(sentinel&&'IntersectionObserver' in window){
+   if(recObserver)recObserver.disconnect();
+   recObserver=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting))loadMoreRec()},{root:grid,threshold:0.1});
+   recObserver.observe(sentinel);
+  }
+ }
+}
+function appendRec(more){
+ let panel=$('recPanel'),grid=panel.querySelector('.recGrid');
+ if(!grid){renderRec(window._recItems||[],window._recLabel,false);return}
+ let sentinel=panel.querySelector('#recMore');
+ let start=(window._recItems||[]).length;
+ window._recItems=[...(window._recItems||[]),...more];
+ let tmp=document.createElement('div');tmp.innerHTML=more.map((v,i)=>recCardHtml(v,start+i)).join('');
+ while(tmp.firstChild)grid.insertBefore(tmp.firstChild,sentinel);
+ bindRecButtons(grid);
+}
+async function loadMoreRec(){
+ let state=window._recState,panel=$('recPanel');
+ if(!state||state.loading||state.exhausted||!panel.classList.contains('on'))return;
+ if((window._recItems||[]).length>=64){state.exhausted=true;let m=$('recMore');if(m)m.textContent='🎤 That’s plenty — pick one!';return}
+ state.loading=true;let m=$('recMore');if(m)m.textContent='⏳ Loading more…';
+ try{
+  let more=await recFetchBatch(state,8);
+  if(!panel.classList.contains('on'))return;
+  if(more.length)appendRec(more);
+  if(!more.length||state.seedIdx>=state.seeds.length){
+   // fall back to favourites/history not searched, once, then stop
+   if(!state.fellBack){state.fellBack=true;
+    let fb=recPick([...(favs||[]),...(recent||[])].filter(v=>v&&v.id&&(!window._cur||v.id!==window._cur.id)&&!(window._items||[]).some(x=>x.id===v.id))
+      .map(v=>({...v,_score:1})),state,8);
+    if(fb.length&&panel.classList.contains('on'))appendRec(fb);
+    if(fb.length){state.loading=false;let mm=$('recMore');if(mm)mm.textContent='⬇ Scroll for more';return}}
+   state.exhausted=true;let mm=$('recMore');if(mm)mm.textContent='🎤 That’s all for now';
+  }else{let mm=$('recMore');if(mm)mm.textContent='⬇ Scroll for more'}
+ }catch(e){let mm=$('recMore');if(mm)mm.textContent='⬇ Scroll for more'}
+ state.loading=false;
+}
+window.loadMoreRec=loadMoreRec;
 async function showRecPanel(){
  if(IS_GUEST)return;
  let panel=$('recPanel');panel.classList.add('on');document.body.classList.add('recOpen');
- let cur=window._cur,seen={},list=[];
- [...(window._items||[]),...favs,...recent].forEach(v=>{if(v&&v.id&&(!cur||v.id!==cur.id)&&!bad.includes(v.id)&&!seen[v.id]){seen[v.id]=1;list.push(v)}});
- renderRec(list.slice(0,8));
- let f=panel.querySelector('button');if(f)focusEl(f);
- if(list.length<6){
-  let seeds=[...J('ks','[]')];
-  if(cur&&cur.author)seeds.push(cur.author);
-  if(cur&&cur.title)seeds.push(cur.title.replace(/karaoke|lyrics|instrumental|\(.*?\)|\[.*?\]/gi,' ').replace(/\s+/g,' ').trim());
-  seeds.push('OPM karaoke hits','Bisaya karaoke');
-  for(let seed of [...new Set(seeds.filter(x=>x&&x.length>=2))].slice(0,3)){
-   if(!panel.classList.contains('on')||list.length>=8)break;
-   let items=await fetchItems(/karaoke/i.test(seed)?seed:seed+' karaoke');
-   items.forEach(v=>{if(v&&v.id&&(!cur||v.id!==cur.id)&&!seen[v.id]){seen[v.id]=1;list.push(v)}});
-   if(panel.classList.contains('on')){let ae=document.activeElement,ai=ae&&ae.dataset?ae.dataset.i:null,aa=ae&&ae.dataset?ae.dataset.r:null;
-    renderRec(list.slice(0,8));
-    let nf=ai!==null&&ai!==undefined?panel.querySelector(`button[data-r="${aa}"][data-i="${ai}"]`):panel.querySelector('button');
-    if(nf)focusEl(nf)}
-  }
+ armRecAutoHide();
+ panel.onpointerdown=()=>armRecAutoHide();
+ panel.ontouchstart=()=>armRecAutoHide();
+ let profile=recProfile(),{base,seeds}=recSeeds(profile);
+ let label='same vibe'+(profile.genres.length?': '+profile.genres.slice(0,2).join(' • '):'')+(favs.length||recent.length?' · from your favourites & history':'');
+ window._recLabel=label;
+ let ex=recExcludeSets();
+ let state={profile,seeds,seedIdx:0,ids:ex.ids,keys:ex.keys,q:ex.q,loading:false,exhausted:false,fellBack:false};
+ window._recState=state;
+ // instant cache for same current song + taste profile
+ let cacheKey=((window._cur&&window._cur.id)||'')+'|'+(favs||[]).slice(0,5).map(v=>v.id).join(',')+'|'+(recent||[]).slice(0,5).map(v=>v.id).join(',');
+ let cached=null;try{cached=J('krec','null')}catch(e){}
+ if(cached&&cached.key===cacheKey&&Date.now()-cached.ts<6*3600*1000&&cached.items&&cached.items.length){
+  let items=cached.items.filter(v=>v&&v.id&&!ex.ids.has(v.id));
+  items.forEach(v=>{state.ids.add(v.id);state.keys.add(recTitleKey(v))});
+  renderRec(items,label,true);
+  let f=panel.querySelector('button');if(f)focusEl(f);
+  state.seedIdx=2; // next scroll loads a fresh phrasing, not the cached batch again
+  return;
  }
+ renderRec([],label,true);
+ let list=[];
+ try{list=await recFetchBatch(state,8)}catch(e){}
+ if(!panel.classList.contains('on')||window._recState!==state)return;
+ if(list.length<4){ // offline / search failed: favourites & history, minus searched
+  state.fellBack=true;
+  let fb=recPick([...(favs||[]),...(recent||[])].filter(v=>v&&v.id&&(!window._cur||v.id!==window._cur.id)&&!(window._items||[]).some(x=>x.id===v.id))
+    .map(v=>({...v,_score:1})),state,8-list.length);
+  list=[...list,...fb];
+ }
+ renderRec(list,label,false);
+ try{localStorage.setItem('krec',JSON.stringify({key:cacheKey,ts:Date.now(),items:list.map(({id,title,author,dur})=>({id,title,author,dur}))}))}catch(e){}
+ let f=panel.querySelector('button');if(f)focusEl(f);
 }
 document.addEventListener('keydown',e=>{
  let ae=document.activeElement;
@@ -556,6 +734,7 @@ document.addEventListener('keydown',e=>{
   let panel=$('recPanel'),open=panel.classList.contains('on');
   if(e.key==='ArrowDown'&&!open){e.preventDefault();showRecPanel();return}
   if(open){
+   armRecAutoHide();
    if(e.key==='Escape'||e.key==='BrowserBack'||e.keyCode===4){hideRecPanel();showHud();e.preventDefault();return}
    let rc=ae&&ae.closest?ae.closest('.recCard'):null;
    if(rc){
@@ -567,6 +746,7 @@ document.addEventListener('keydown',e=>{
     else if(e.key==='ArrowLeft')target=btns[bi-1]||(cards[ci-1]&&[...cards[ci-1].querySelectorAll('button')].pop());
     else if(e.key==='ArrowDown'){let nc=cards[ci+cols];target=nc&&nc.querySelectorAll('button')[Math.min(bi,nc.querySelectorAll('button').length-1)]}
     else if(e.key==='ArrowUp'){let pc=cards[ci-cols];if(pc)target=pc.querySelectorAll('button')[Math.min(bi,pc.querySelectorAll('button').length-1)];else{hideRecPanel();e.preventDefault();return}}
+    if(ci>=cards.length-3)loadMoreRec();
     if(target){focusEl(target);e.preventDefault()}return;
    }
    if(e.key==='ArrowDown'){let f=panel.querySelector('button');if(f){focusEl(f);e.preventDefault()}return}
