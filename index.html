@@ -545,7 +545,6 @@ h1 img{margin-right:.18em;height:1.85em;width:1.85em;aspect-ratio:1;object-fit:c
 .card .row button{flex:1 1 0;min-width:0;padding:8px 2px;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:clip}
 .card .row button[data-a="fav"]{flex:0 0 52px}
 @media (orientation:portrait){.card{grid-template-columns:minmax(0,1fr);grid-template-areas:"thumb" "meta" "row"}.card img{width:100%}}
-#buildTag{position:fixed;right:6px;top:4px;z-index:40;font-size:11px;opacity:.45;pointer-events:none}
 /* Cold start Dec 15 night: logo full 3s, then main. Bigger centered Option 3 logo. */
 #splash img{width:min(54vh,84vw,460px);border-radius:50%;filter:none}
 /* Perf Dec 15 (iMac unresponsive): no backdrop blur / drop-shadows over video,
@@ -554,7 +553,7 @@ h1 img{margin-right:.18em;height:1.85em;width:1.85em;aspect-ratio:1;object-fit:c
 #splash img,#loadLogo{filter:none!important}
 .card,.recCard{content-visibility:auto;contain-intrinsic-size:auto 180px}
 #results img,.recCard img{content-visibility:auto}
-</style></head><body><div id="stage"><div id="buildTag">build 15.15</div><div id="splash"><img class="logo" alt=""><h2><span class="brandName">dMabidz</span> <span class="brandKaraoke">Karaoke</span></h2><div style="font-size:24px;opacity:.85">powered by dMabidz Studios</div></div>
+</style></head><body><div id="stage"><div id="splash"><img class="logo" alt=""><h2><span class="brandName">dMabidz</span> <span class="brandKaraoke">Karaoke</span></h2><div style="font-size:24px;opacity:.85">powered by dMabidz Studios</div></div>
 <script>window.__splashT=Date.now();window.__killSplash=function(){var left=3000-(Date.now()-window.__splashT);if(left>0){setTimeout(window.__killSplash,left);return}try{var s=document.getElementById('splash');if(s&&s.parentNode)s.parentNode.removeChild(s);var q=document.getElementById('q');if(q&&!new URLSearchParams(location.search).get('room'))q.focus()}catch(e){}};setTimeout(window.__killSplash,3000);window.addEventListener('error',function(){setTimeout(window.__killSplash,50)},true);</script>
 <!-- Screen 1 Home -->
 <div class="screen on" id="home"><div class="safe" style="display:flex;flex-direction:column;gap:14px">
@@ -873,7 +872,7 @@ document.addEventListener('keydown',e=>{
   closeQueue();e.preventDefault();e.stopPropagation();
  }
 },true);
-function play(v,auto){window._bootHold=false;if(window.hideRecPanel)hideRecPanel();if(IS_GUEST){if(window._addToQueue)window._addToQueue(v);return}if(window._partyNow)window._partyNow(v);if(window._checkCelebration)setTimeout(()=>window._checkCelebration(v.title),1200);window._curPlaying=true;window._playSeq=(window._playSeq||0)+1;if(!auto){autoSkips=0;tried={}}window._cur=v;_restoredNow=null;window._pending=null;saveQ();recent=[v,...recent.filter(x=>x.id!==v.id)].slice(0,12);localStorage.setItem('kr',JSON.stringify(recent));renderHistory();show('sing');renderUpNext();let lt=$('loadTitle');if(lt)lt.textContent=v.title;$('loading').classList.add('on');$('pauseBtn').textContent='⏸ Pause';$('starBtn').textContent=isFav(v)?'★':'☆';$('now').textContent='🎤 '+v.title;
+function play(v,auto){window._bootHold=false;if(window.hideRecPanel)hideRecPanel();if(IS_GUEST){if(window._addToQueue)window._addToQueue(v);return}if(window._partyNow)window._partyNow(v);if(window._checkCelebration)setTimeout(()=>window._checkCelebration(v.title),1200);window._curPlaying=true;window._playSeq=(window._playSeq||0)+1;if(!auto){autoSkips=0;tried={}}window._cur=v;_restoredNow=null;window._pending=null;saveQ();recent=[v,...recent.filter(x=>x.id!==v.id)].slice(0,12);localStorage.setItem('kr',JSON.stringify(recent));renderHistory();show('sing');renderUpNext();let lt=$('loadTitle');if(lt)lt.textContent=v.title;$('loading').classList.add('on');$('toast').classList.remove('on');$('pauseBtn').textContent='⏸ Pause';$('starBtn').textContent=isFav(v)?'★':'☆';$('now').textContent='🎤 '+v.title;
  ensurePlayer();
  if(playerReady&&player&&player.loadVideoById){try{player.loadVideoById(v.id)}catch(e){}let seq=window._playSeq;setTimeout(()=>{try{if(seq===window._playSeq&&player.getPlayerState()!==1)player.playVideo()}catch(e){}},600)}
  else{window._pending=v;/* loading logo screen already shows; no toast/menu */}
@@ -930,14 +929,14 @@ async function autoplayNext(prev){
 function nextSong(src,endedId){if(IS_GUEST||window._autoplayPending)return;let now=Date.now();let manual=(src&&src.type==='click')||src==='manual';if(!manual&&endedId&&endedId===window._advancingFor&&window._advancing&&now-window._advancing<1200)return;if(!manual&&!endedId&&window._advancing&&now-window._advancing<1200)return;window._advancing=now;window._advancingFor=endedId||(window._cur&&window._cur.id);
  let prev=window._cur;
  let v=null;while(queue.length){let qv=queue.shift();if(qv&&window._partyRemove)window._partyRemove(qv);if(qv&&!bad.includes(qv.id)){v=qv;break}if(qv)toast('⚠ Skipped unplayable: '+qv.title,3000)}renderQ();
- if(v){toast('⏭ Next: '+v.title,2500);play(v,true);return}
+ if(v){play(v,true);return}
  // Queue empty: don't stop the party — autoplay a pick based on people's choices.
  window._autoplayPending=true;window._curPlaying=true;
  toast('✨ Queue empty — autoplay pick coming…',2500);
  autoplayNext(prev).then(ok=>{
   window._autoplayPending=false;
   if(ok)return;
-  if(queue.length){let qv=queue.shift();if(window._partyRemove)window._partyRemove(qv);renderQ();toast('⏭ Next: '+qv.title,2500);play(qv,true);return}
+  if(queue.length){let qv=queue.shift();if(window._partyRemove)window._partyRemove(qv);renderQ();play(qv,true);return}
   window._cur=null;window._curPlaying=false;try{if(player)player.stopVideo()}catch(e){}show('home');$('q').focus();
  }).catch(()=>{window._autoplayPending=false;window._cur=null;window._curPlaying=false;show('home');$('q').focus()})}
 function playerState(){try{return player&&player.getPlayerState?player.getPlayerState():-99}catch(e){return -99}}
