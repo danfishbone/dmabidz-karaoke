@@ -436,7 +436,7 @@ function qKey(v){return v?(v._key||((v.id||'')+'|'+(v.addedBy||'')+'|'+(v.order|
 window._qKey=qKey;
 function markQgone(v){let k=qKey(v);if(k&&!_qGone.includes(k)){_qGone=[k,..._qGone].slice(0,300);try{localStorage.setItem('kqGone',JSON.stringify(_qGone))}catch(e){}}}
 window._markQgone=markQgone;window._qGoneList=()=>_qGone;
-queue=(queue||[]).filter(v=>v&&v.id&&!_qGone.includes(qKey(v)));
+queue=(queue||[]).filter(v=>v&&v.id&&!bad.includes(v.id)&&!_qGone.includes(qKey(v)));
 if(_restoredNow&&!queue.some(v=>v.id===_restoredNow.id&&v.addedBy===_restoredNow.addedBy))queue=[_restoredNow,...queue];
 window._bootQ=queue.map(v=>(v.id||'')+'|'+(v.addedBy||'')+'|'+(v.order||v.ts||''));window._bootHold=queue.length>0;
 ['pointerdown','keydown','touchstart'].forEach(ev=>document.addEventListener(ev,()=>{window._bootHold=false},{capture:true,passive:true}));
@@ -445,6 +445,42 @@ window._pendingAdds=[];window._addToQueue=v=>{window._pendingAdds.push(v);let st
 function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));$(id).classList.add('on')}
 function toast(m,ms){let t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),ms||3500);showHud()}
 function markBad(id){if(id&&!bad.includes(id)){bad=[id,...bad].slice(0,200);localStorage.setItem('kb',JSON.stringify(bad))}recent=recent.filter(x=>x.id!==id);favs=favs.filter(x=>x.id!==id);localStorage.setItem('kr',JSON.stringify(recent));localStorage.setItem('kf',JSON.stringify(favs))}
+/* Embed pre-check (Dec 15): some owners disable playback on other sites
+   (player errors 101/150/152). YouTube oEmbed answers 401 for those,
+   403/404 for private/gone, 200 when embeddable, so unplayable videos
+   are filtered out of search / Recommended / queue before anyone picks
+   them. Network failure = unknown, keep the song (auto-skip still covers
+   age/region blocks oEmbed cannot see). Results cached in kEmbed. */
+let _embedCache=J('kEmbed','{}'),_embedInflight={};
+function _embedSave(){try{let ks=Object.keys(_embedCache);if(ks.length>500){ks.sort((a,b)=>_embedCache[a].t-_embedCache[b].t);ks.slice(0,ks.length-500).forEach(k=>delete _embedCache[k])}localStorage.setItem('kEmbed',JSON.stringify(_embedCache))}catch(e){}}
+function embedOk(id){
+ if(!id)return Promise.resolve(false);
+ if(bad.includes(id))return Promise.resolve(false);
+ let c=_embedCache[id];
+ if(c&&Date.now()-c.t<(c.ok?7:30)*24*3600*1000)return Promise.resolve(!!c.ok);
+ if(_embedInflight[id])return _embedInflight[id];
+ let pr=(async()=>{
+  try{
+   let ctl=('AbortController' in window)?new AbortController():null;
+   let tm=ctl?setTimeout(()=>ctl.abort(),3000):null;
+   let r=await fetch('https://www.youtube.com/oembed?format=json&url='+encodeURIComponent('https://www.youtube.com/watch?v='+id),ctl?{signal:ctl.signal}:{});
+   if(tm)clearTimeout(tm);
+   if(r.status===401||r.status===403||r.status===404){_embedCache[id]={ok:0,t:Date.now()};_embedSave();markBad(id);return false}
+   if(r.ok){_embedCache[id]={ok:1,t:Date.now()};_embedSave();return true}
+   return true; /* 429/5xx etc: unknown, don't hide */
+  }catch(e){return true} /* offline/timeout: unknown, don't hide */
+  finally{delete _embedInflight[id]}
+ })();
+ _embedInflight[id]=pr;return pr;
+}
+async function filterPlayable(items){
+ items=(items||[]).filter(v=>v&&v.id&&!bad.includes(v.id));
+ let keep=new Array(items.length).fill(true),idx=0;
+ async function worker(){while(idx<items.length){let i=idx++;keep[i]=await embedOk(items[i].id)}}
+ await Promise.all([worker(),worker(),worker(),worker(),worker(),worker()]);
+ return items.filter((v,i)=>keep[i]);
+}
+window._embedOk=embedOk;window._filterPlayable=filterPlayable;
 function onPlayerError(e){
  let code=e&&e.data,cur=window._cur;if(cur){tried[cur.id]=1;markBad(cur.id)}
  // 101/150/152 = embedding disabled, 100 = gone/private, 2/5 = bad/html5 error
@@ -488,16 +524,17 @@ async function fetchItems(query){
  let keyRe=/lower key/i.test(query)?/lower key|low key|key lowered|transposed down/i:(/higher key/i.test(query)?/higher key|high key|key raised|transposed up/i:null);
  let score=v=>(/karaoke|instrumental|minus one/i.test(v.title)?1:0)+(keyRe&&keyRe.test(v.title)?2:0);
  items.sort((a,b)=>score(b)-score(a));
+ items=await filterPlayable(items);
  return items;
 }
 async function search(focusFirst){
  let q=$('q').value.trim();if(q.length<2)return;let seq=++searchSeq;
  if(focusFirst)rememberSearch(q);
- $('status').textContent='Searching karaoke…';let query=/karaoke/i.test(q)?q:q+' karaoke';
+ $('status').textContent='Searching karaoke — checking playable…';let query=/karaoke/i.test(q)?q:q+' karaoke';
  let items=await fetchItems(query);
  if(seq!==searchSeq)return;
  if(!items.length){$('status').textContent='No results — check Wi-Fi, try again.';$('results').innerHTML='';return}
- $('status').textContent=items.length+' results (karaoke first)';window._items=items;
+ $('status').textContent=items.length+' playable results — unplayable hidden';window._items=items;
  renderCards(items.slice(0,16),'hqdefault');if(focusFirst){let f=document.querySelector('#results button');if(f)focusEl(f)}
 }
 
@@ -713,6 +750,7 @@ async function autoplayNext(prev){
  if(IS_GUEST||queue.length)return false;
  let exclude=prev&&prev.id;
  let v=pickAuto(exclude);
+ for(let k=0;v&&k<5;k++){if(await embedOk(v.id))break;tried[v.id]=1;v=pickAuto(exclude)}
  if(!v){
   let seeds=[...J('ks','[]')];
   if(prev&&prev.author)seeds.push(prev.author);
@@ -734,7 +772,7 @@ async function autoplayNext(prev){
 }
 function nextSong(src,endedId){if(IS_GUEST||window._autoplayPending)return;let now=Date.now();let manual=(src&&src.type==='click')||src==='manual';if(!manual&&endedId&&endedId===window._advancingFor&&window._advancing&&now-window._advancing<1200)return;if(!manual&&!endedId&&window._advancing&&now-window._advancing<1200)return;window._advancing=now;window._advancingFor=endedId||(window._cur&&window._cur.id);
  let prev=window._cur;
- let v=queue.shift();if(v&&window._partyRemove)window._partyRemove(v);renderQ();
+ let v=null;while(queue.length){let qv=queue.shift();if(qv&&window._partyRemove)window._partyRemove(qv);if(qv&&!bad.includes(qv.id)){v=qv;break}if(qv)toast('⚠ Skipped unplayable: '+qv.title,3000)}renderQ();
  if(v){toast('⏭ Next: '+v.title,2500);play(v,true);return}
  // Queue empty: don't stop the party — autoplay a pick based on people's choices.
  window._autoplayPending=true;window._curPlaying=true;
@@ -915,8 +953,10 @@ function bindRecButtons(scope){
   armRecAutoHide();
   let v=(window._recItems||[])[+b.dataset.i];if(!v)return;
   if(b.dataset.r==='sing'){hideRecPanel();play(v)}
-  else if(!v._queued){v._queued=true;b.disabled=true;b.textContent='✓ Queued';
-   if(window._addToQueue)window._addToQueue(v);toast('➕ Queued: '+v.title,2500)}}});
+  else if(!v._queued){b.disabled=true;b.textContent='⏳ Checking…';
+   Promise.resolve(window._addToQueue?window._addToQueue(v):false).then(ok=>{
+    if(ok){v._queued=true;b.textContent='✓ Queued';toast('➕ Queued: '+v.title,2500)}
+    else{b.disabled=false;b.textContent='+ Queue'}})}}});
 }
 function renderRec(list,label,loading){
  window._recItems=list;let panel=$('recPanel');
@@ -957,7 +997,7 @@ async function loadMoreRec(){
   if(!more.length||state.seedIdx>=state.seeds.length){
    // fall back to favourites/history not searched, once, then stop
    if(!state.fellBack){state.fellBack=true;
-    let fb=recPick([...(favs||[]),...(recent||[])].filter(v=>v&&v.id&&(!window._cur||v.id!==window._cur.id)&&!(window._items||[]).some(x=>x.id===v.id))
+    let fb=recPick((await filterPlayable([...(favs||[]),...(recent||[])].filter(v=>v&&v.id&&(!window._cur||v.id!==window._cur.id)&&!(window._items||[]).some(x=>x.id===v.id))))
       .map(v=>({...v,_score:1})),state,8);
     if(fb.length&&panel.classList.contains('on'))appendRec(fb);
     if(fb.length){state.loading=false;let mm=$('recMore');if(mm)mm.textContent='⬇ Scroll for more';return}}
@@ -983,7 +1023,7 @@ async function showRecPanel(){
  let cacheKey=((window._cur&&window._cur.id)||'')+'|'+(favs||[]).slice(0,5).map(v=>v.id).join(',')+'|'+(recent||[]).slice(0,5).map(v=>v.id).join(',');
  let cached=null;try{cached=J('krec','null')}catch(e){}
  if(cached&&cached.key===cacheKey&&Date.now()-cached.ts<6*3600*1000&&cached.items&&cached.items.length){
-  let items=cached.items.filter(v=>v&&v.id&&!ex.ids.has(v.id));
+  let items=await filterPlayable(cached.items.filter(v=>v&&v.id&&!ex.ids.has(v.id)));
   items.forEach(v=>{state.ids.add(v.id);state.keys.add(recTitleKey(v))});
   renderRec(items,label,true);
   let f=panel.querySelector('button');if(f)focusEl(f);
@@ -996,7 +1036,7 @@ async function showRecPanel(){
  if(!panel.classList.contains('on')||window._recState!==state)return;
  if(list.length<4){ // offline / search failed: favourites & history, minus searched
   state.fellBack=true;
-  let fb=recPick([...(favs||[]),...(recent||[])].filter(v=>v&&v.id&&(!window._cur||v.id!==window._cur.id)&&!(window._items||[]).some(x=>x.id===v.id))
+  let fb=recPick((await filterPlayable([...(favs||[]),...(recent||[])].filter(v=>v&&v.id&&(!window._cur||v.id!==window._cur.id)&&!(window._items||[]).some(x=>x.id===v.id))))
     .map(v=>({...v,_score:1})),state,8-list.length);
   list=[...list,...fb];
  }
@@ -1073,17 +1113,19 @@ const BADWORDS=['fuck','shit','bitch','asshole','dick','pussy','nigger','faggot'
 function cleanText(t){t=String(t||'').slice(0,40);BADWORDS.forEach(w=>{t=t.replace(new RegExp(w,'gi'),'***')});return t.trim()}
 function makeCode(){let c='ABCDEFGHJKMNPQRSTUVWXYZ23456789',o='';for(let i=0;i<6;i++)o+=c[Math.floor(Math.random()*c.length)];return o}
 let pendingAdds=[...(window._pendingAdds||[]),...(()=>{try{return JSON.parse(localStorage.getItem('kpending')||'[]')}catch(e){return[]}})()],lastOrder=0;function savePending(){try{localStorage.setItem('kpending',JSON.stringify(pendingAdds))}catch(e){}}savePending();
-function addToQueue(v){
- if(!partyRef&&!window._partyFailed){pendingAdds.push(v);savePending();$('status').textContent='⏳ Connecting to party — will queue: '+v.title;return}
+async function addToQueue(v){
+ if(!v||!v.id)return false;
+ if(!(await embedOk(v.id))){$('status').textContent='⚠ Can\'t play here (embedding off) — pick another version: '+v.title;toast('⚠ Can\'t play here — pick another version',4000);return false}
+ if(!partyRef&&!window._partyFailed){pendingAdds.push(v);savePending();$('status').textContent='⏳ Connecting to party — will queue: '+v.title;return true}
  if(partyRef&&(partyMode==='host'||partyMode==='guest')){
-  if(queue.length>=30){$('status').textContent='Queue full (30)';return}
+  if(queue.length>=30){$('status').textContent='Queue full (30)';return false}
   lastOrder=Math.max(Date.now(),lastOrder+1,(queue.length?(queue[queue.length-1].order||0)+1:0));
   let who=(guestName||(partyMode==='host'?'Host':'Guest')).slice(0,24);
   pendingAdds.push({...v,addedBy:who,_pendingOrder:lastOrder});savePending();
   partyRef.child('queue').push({id:v.id,title:String(v.title||'').slice(0,140),author:String(v.author||'').slice(0,80),addedBy:who,uid:partyUid||'',order:lastOrder,ts:Date.now()})
    .then(()=>{$('status').textContent='Queued ✓ '+v.title}).catch(e=>{$('status').textContent='⚠ Queue failed — will retry: '+e.message});
-  openQueue();return}
- queue.push(v);renderQ();openQueue();$('status').textContent='Queued ✓ '+v.title}
+  openQueue();return true}
+ queue.push(v);renderQ();openQueue();$('status').textContent='Queued ✓ '+v.title;return true}
 window._addToQueue=addToQueue;window._partyClear=()=>{if(partyRef)partyRef.child('queue').remove().catch(()=>{})};
 function partyRemove(v){if(window._markQgone)window._markQgone(v);if(partyRef&&v&&v._key)partyRef.child('queue/'+v._key).remove().catch(()=>{})}
 function partyTop(v){if(partyRef&&v&&v._key)partyRef.child('queue/'+v._key+'/order').set(Date.now()-1e9).catch(()=>{})}
@@ -1270,7 +1312,7 @@ async function initParty(){
         removed songs are tombstoned, so they never come back. */
      let pool=[...items],missing=[],gone=window._qGoneList?window._qGoneList():[];
      (queue||[]).forEach(v=>{
-       if(!v||!v.id||gone.includes(window._qKey(v)))return;
+       if(!v||!v.id||bad.includes(v.id)||gone.includes(window._qKey(v)))return;
        let i=pool.findIndex(x=>(v._key&&x._key===v._key)||(x.id===v.id&&x.addedBy===v.addedBy&&(x.order||x.ts)===(v.order||v.ts)));
        if(i<0&&!v._key)i=pool.findIndex(x=>x.id===v.id&&x.addedBy===v.addedBy);
        if(i>=0){v._key=pool[i]._key;pool.splice(i,1)}else missing.push(v);
@@ -1281,8 +1323,22 @@ async function initParty(){
        renderQ();return;
      }
    }
-   queue=items;renderQ();
-   if(partyMode==='host')maybeAutoplay()});
+   queue=items.filter(v=>v&&v.id&&!bad.includes(v.id));renderQ();
+   if(partyMode==='host'){
+     /* prune queued songs that cannot play here (e.g. queued from an
+        older version) so the party never hits a dead video */
+     queue.slice().forEach(v=>{
+       if(window._embedChecked&&window._embedChecked[v._key||v.id])return;
+       (window._embedChecked=window._embedChecked||{})[v._key||v.id]=1;
+       embedOk(v.id).then(ok=>{
+         if(ok)return;
+         queue=queue.filter(x=>x!==v);
+         if(window._markQgone)window._markQgone(v);
+         if(v._key)partyRef.child('queue/'+v._key).remove().catch(()=>{});
+         toast('⚠ Removed unplayable from queue: '+v.title,4000);renderQ();
+       });
+     });
+     maybeAutoplay()}});
   partyRef.child('nowPlaying').on('value',s=>{let v=s.val();
    if(partyMode==='guest'&&v)$('status').textContent='🎤 Now singing: '+v.title});
   // reactions: only new ones float on host (and guest sees own via local echo skip)
