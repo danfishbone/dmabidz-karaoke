@@ -1,4 +1,4 @@
-<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="referrer" content="strict-origin-when-cross-origin"><meta name="viewport" id="vp" content="width=1280,initial-scale=1,user-scalable=no,viewport-fit=cover"><script>try{if(screen.height>screen.width||screen.width<=1100)document.getElementById('vp').content='width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover'}catch(e){}</script><title>dMabidz Karaoke</title>
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="referrer" content="strict-origin-when-cross-origin"><meta name="viewport" id="vp" content="width=1280,initial-scale=1,user-scalable=no,viewport-fit=cover"><script>try{if(screen.height>screen.width||screen.width<=1100)document.getElementById('vp').content='width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover'}catch(e){}</script><title>dMabidz Karaoke</title><script>try{if(location.hostname.endsWith('github.io')&&!new URLSearchParams(location.search).has('f')){var u=new URL(location.href);u.searchParams.set('f',Date.now());location.replace(u.href)}}catch(e){}</script>
 <style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;max-width:100%;height:100%;background:#16042e;color:#fff;font-family:system-ui,Roboto,Arial,sans-serif;overflow:hidden;overflow-x:hidden}
 #stage{width:100vw;height:100vh;position:relative}
@@ -493,7 +493,7 @@ button.active{background:linear-gradient(180deg,#8a3d08,#5c2704);border-color:#f
 
 /* Header Dec 15: Option 3 logo + manly title (steel blue / burnt orange, no pink) */
 h1{color:#dbe7f2;text-shadow:0 2px 8px rgba(0,0,0,.65)}
-h1 .brandName{color:#6fc3ff}
+h1 .brandPowered{color:#dbe7f2;font-size:.62em;font-weight:600;letter-spacing:.04em;vertical-align:.18em} h1 .brandName{color:#6fc3ff}
 h1 .brandKaraoke{color:#ffa028}
 h1 img{margin-right:.18em;height:1.85em;width:1.85em;aspect-ratio:1;object-fit:contain;border-radius:50%;vertical-align:-.55em;filter:drop-shadow(0 0 10px rgba(47,143,224,.5))} #splash{background:#000}#splash img{filter:drop-shadow(0 0 34px rgba(47,143,224,.45))}#splash h2{color:#dbe7f2}#splash .brandName{color:#6fc3ff}#splash .brandKaraoke{color:#ffa028}
  /* Menu manly Dec 15 preview: dark steel home, no purple/pink */
@@ -535,11 +535,27 @@ h1 img{margin-right:.18em;height:1.85em;width:1.85em;aspect-ratio:1;object-fit:c
  #sing.on #menuEdge.armed{pointer-events:auto}
  body.guest #menuEdge,body.recOpen #menuEdge{display:none!important}
  #menuEdge:focus{outline:none}
-</style></head><body><div id="stage"><div id="splash"><img class="logo" alt=""><h2><span class="brandName">dMabidz</span> <span class="brandKaraoke">Karaoke</span></h2><div style="font-size:24px;opacity:.85">Powered by dMabidz Studio</div></div>
+#micBtn.listening{background:#7a1f1f!important;border:2px solid #ff5a3c!important;box-shadow:0 0 0 0 rgba(255,90,60,.55);animation:micPulse 1.1s ease-in-out infinite}
+@keyframes micPulse{0%{box-shadow:0 0 0 0 rgba(255,90,60,.55)}70%{box-shadow:0 0 0 14px rgba(255,90,60,0)}100%{box-shadow:0 0 0 0 rgba(255,90,60,0)}}
+
+/* TV Sing/Queue STRONG fix Dec 15 night: Daniel TV still showed text out of
+   the box. At TV logical widths (960) buttons beside the thumbnail only got
+   ~60-85px. Button row now spans the FULL card width under thumb+title, so
+   Sing/Queue get ~120px+ even at 960. Plus head cache-bust reload so the TV
+   cannot keep serving the stale pre-fix page. */
+.card{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"thumb meta" "row row";align-content:start}
+.card img{grid-area:thumb}
+.card .cardMeta{grid-area:meta;min-width:0}
+.card .row{grid-area:row;width:100%}
+.card .row button{flex:1 1 0;min-width:0;padding:8px 2px;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:clip}
+.card .row button[data-a="fav"]{flex:0 0 52px}
+@media (orientation:portrait){.card{grid-template-columns:minmax(0,1fr);grid-template-areas:"thumb" "meta" "row"}.card img{width:100%}}
+#buildTag{position:fixed;right:6px;top:4px;z-index:40;font-size:11px;opacity:.45;pointer-events:none}
+</style></head><body><div id="stage"><div id="buildTag">build 15.10</div><div id="splash"><img class="logo" alt=""><h2><span class="brandName">dMabidz</span> <span class="brandKaraoke">Karaoke</span></h2><div style="font-size:24px;opacity:.85">powered by dMabidz Studios</div></div>
 <script>window.__killSplash=function(){try{var s=document.getElementById('splash');if(s&&s.parentNode)s.parentNode.removeChild(s);var q=document.getElementById('q');if(q&&!new URLSearchParams(location.search).get('room'))q.focus()}catch(e){}};setTimeout(window.__killSplash,1200);window.addEventListener('error',function(){setTimeout(window.__killSplash,50)},true);</script>
 <!-- Screen 1 Home -->
 <div class="screen on" id="home"><div class="safe" style="display:flex;flex-direction:column;gap:14px">
-<h1><img id="headerMic" alt=""><span class="brandName">dMabidz</span> <span class="brandKaraoke">Karaoke</span></h1>
+<h1><img id="headerMic" alt=""><span class="brandPowered">powered by</span> <span class="brandName">dMabidz</span> <span class="brandKaraoke">Studios</span></h1>
 <div class="row"><input id="q" placeholder="Search song or artist…"><button id="micBtn" style="flex:0 0 90px" aria-label="Voice search">🎤</button></div>
 <div id="partyBar"><div id="qr"></div><div id="partyText" style="flex:1;min-width:0"><div id="partyTitle"></div><div id="roomCode"></div><div id="partyInfo" style="opacity:.85;overflow-wrap:anywhere"></div></div><button class="alt" id="reactToggle" style="flex:0 0 auto">💬 Reactions: On</button><button class="alt" id="editNameBtn" aria-label="Edit your guest name" title="Edit your guest name">✏️ Name</button></div><div id="reactBar"></div><div id="status">Type a song, or tap 🎤 / hold your remote mic button and say it 🎤</div>
 <div id="history"></div><div id="results"></div><button id="queueBtn" class="alt" aria-haspopup="true" aria-expanded="false">🎤 Queue (0)</button><div id="queue" role="dialog" aria-label="Song queue"><div id="queueHead"><b id="queueTitle">🎤 Queue</b><span id="queueHint">Hold a song &amp; drag to reorder</span><button id="queueClose" aria-label="Close queue">✕</button></div><div id="qlist">empty</div></div>
@@ -664,7 +680,7 @@ async function search(focusFirst){
 }
 
 function renderCards(list,thumb){
- $('results').innerHTML=list.map((v,i)=>`<div class="card" tabindex="0"><img draggable="false" alt="" src="https://i.ytimg.com/vi/${v.id}/${thumb||'hqdefault'}.jpg"><div style="flex:1;min-width:0"><b>${esc(v.title)}</b><span>${esc(v.author||'')}</span><div class="row">${IS_GUEST?`<button data-a="q" data-i="${i}">+ Add to Queue</button>`:`<button data-a="sing" data-i="${i}">▶ Sing</button><button class="alt" data-a="q" data-i="${i}">+ Queue</button><button class="alt" data-a="fav" data-i="${i}">${isFav(v)?'★':'☆'}</button>`}</div></div></div>`).join('');
+ $('results').innerHTML=list.map((v,i)=>`<div class="card" tabindex="0"><img draggable="false" alt="" src="https://i.ytimg.com/vi/${v.id}/${thumb||'hqdefault'}.jpg"><div class="cardMeta"><b>${esc(v.title)}</b><span>${esc(v.author||'')}</span></div><div class="row">${IS_GUEST?`<button data-a="q" data-i="${i}">+ Add to Queue</button>`:`<button data-a="sing" data-i="${i}">▶ Sing</button><button class="alt" data-a="q" data-i="${i}">+ Queue</button><button class="alt" data-a="fav" data-i="${i}">${isFav(v)?'★':'☆'}</button>`}</div></div>`).join('');
  document.querySelectorAll('#results button').forEach(b=>b.onclick=()=>{rememberSearch($('q').value);let v=list[+b.dataset.i];if(b.dataset.a==='sing'&&!IS_GUEST)play(v);else if(b.dataset.a==='fav'&&!IS_GUEST){toggleFav(v);b.textContent=isFav(v)?'★':'☆'}else if(window._addToQueue)window._addToQueue(v)});
  document.querySelectorAll('#results .card').forEach((c,i)=>c.onclick=e=>{if(e.target.tagName!=='BUTTON'){if(IS_GUEST){if(window._addToQueue)window._addToQueue(list[i])}else play(list[i])}});
 }
@@ -946,12 +962,58 @@ $('higherKeyHud').onclick=()=>hudKey(1);
 $('q').addEventListener('input',()=>{updateKeyChips();clearTimeout(debounceT);debounceT=setTimeout(()=>search(false),600)});$('q').onkeydown=e=>{if(e.key==='Enter'){clearTimeout(debounceT);search(true)}};
 updateKeyChips();
 $('nextBtn').onclick=nextSong;$('now').ondblclick=()=>{if(window._cur){favs=[window._cur,...favs.filter(x=>x.id!==window._cur.id)];localStorage.setItem('kf',JSON.stringify(favs));$('now').textContent='⭐ Favourited! '+window._cur.title}};$('backHome').onclick=()=>{if($('recPanel').classList.contains('on')){hideRecPanel();showHud();return}goHome()};function goHome(){hideRecPanel();if(window.updateKeyChips)updateKeyChips();window._autoplayPending=false;$('loading').classList.remove('on');try{if(player)player.pauseVideo()}catch(e){}show('home');$('q').focus()}
-window.__voiceCb=t=>{t=(t||'').trim();if(t){$('q').value=t;$('status').textContent='🎤 Heard: '+t;search(true)}else{$('status').textContent='🎤 Didn\'t hear that — tap 🎤 again, or hold remote mic and speak.';$('q').focus()}};
-$('micBtn').onclick=()=>{$('status').textContent='🎤 Listening… say the song or artist';
- if(window.AndroidSearch&&AndroidSearch.voiceSearch){try{AndroidSearch.voiceSearch();return}catch(e){}}
+/* Voice search: Android bridge first, Web Speech fallback, clear errors.
+   Old code swallowed every error as "didn't hear" and showed no listening
+   state, so a dead recognizer (no speech service on car box / Fire TV,
+   mic permission denied) looked like nothing happened. */
+let _voiceBusy=false,_voiceTriedWeb=false,_voiceTimer=null,_voiceSession=0;
+function voiceUI(on,msg){let b=$('micBtn');if(b){b.classList.toggle('listening',!!on);b.textContent=on?'🔴':'🎤';b.setAttribute('aria-label',on?'Listening, tap to cancel':'Voice search')}if(msg)$('status').textContent=msg}
+function voiceDone(t,err){
+ clearTimeout(_voiceTimer);_voiceBusy=false;_voiceSession++;t=(t||'').trim();
+ if(t){voiceUI(false,'🎤 Heard: '+t);$('q').value=t;search(true);return}
+ /* Android recognizer came back empty/failed: try Web Speech once before giving up */
+ if(!_voiceTriedWeb&&startWebVoice())return;
+ voiceUI(false,err||'🎤 Didn\'t hear that — tap 🎤 and speak right away, or tap the search box and use the keyboard mic.');
+ $('q').focus();
+}
+window.__voiceCb=t=>voiceDone(t);
+function startWebVoice(){
  let SR=window.SpeechRecognition||window.webkitSpeechRecognition;
- if(SR){try{let r=new SR();r.lang='en-US';r.interimResults=false;r.onresult=e=>{window.__voiceCb(e.results[0][0].transcript)};r.onerror=()=>window.__voiceCb('');r.start();return}catch(e){}}
- $('status').textContent='🎤 Hold your Fire Stick remote mic button and say the song — or type it here.';$('q').focus()};
+ if(!SR)return false;
+ _voiceTriedWeb=true;
+ try{
+  let r=new SR(),sess=++_voiceSession;r.lang='en-US';r.interimResults=true;r.continuous=false;r.maxAlternatives=1;
+  let got='';
+  r.onresult=e=>{if(sess!==_voiceSession||!_voiceBusy)return;let fin='',inter='';for(let i=e.resultIndex;i<e.results.length;i++){if(e.results[i].isFinal)fin+=e.results[i][0].transcript;else inter+=e.results[i][0].transcript}
+   if(inter)$('status').textContent='🎤 Hearing: '+inter+'…';
+   if(fin)got=fin};
+  r.onerror=e=>{if(sess!==_voiceSession)return;
+   let m={'not-allowed':'🎤 Mic permission blocked — allow microphone for this app/browser, then tap 🎤 again.',
+    'service-not-allowed':'🎤 Voice service blocked on this device — tap the search box and use the keyboard mic.',
+    'audio-capture':'🎤 No microphone found on this device — use the phone QR to search by voice.',
+    'no-speech':'🎤 Didn\'t hear anything — tap 🎤 and speak right away.',
+    'network':'🎤 Voice needs internet and it dropped — check Wi-Fi, then tap 🎤 again.'}[e.error];
+   if(!got)voiceDone('',m)};
+  r.onend=()=>{if(sess!==_voiceSession)return;if(got)voiceDone(got);else if(_voiceBusy)voiceDone('')};
+  _voiceBusy=true;voiceUI(true,'🎤 Listening… say the song or artist');
+  clearTimeout(_voiceTimer);_voiceTimer=setTimeout(()=>{try{r.abort()}catch(e){}if(_voiceBusy)voiceDone('','🎤 Timed out — tap 🎤 and speak right away.')},10000);
+  r.start();return true;
+ }catch(e){return false}
+}
+$('micBtn').onclick=()=>{
+ if(_voiceBusy){voiceDone('','🎤 Voice cancelled.');return}
+ _voiceTriedWeb=false;
+ voiceUI(true,'🎤 Listening… say the song or artist');
+ if(window.AndroidSearch&&AndroidSearch.voiceSearch){
+  _voiceBusy=true;
+  /* If the native recognizer never answers (missing speech service), fall back instead of hanging on "Listening…" */
+  clearTimeout(_voiceTimer);_voiceTimer=setTimeout(()=>{if(_voiceBusy){_voiceBusy=false;if(!startWebVoice())voiceDone('','🎤 No voice service on this device — tap the search box and use the keyboard mic, or scan the QR with your phone.')}},15000);
+  try{AndroidSearch.voiceSearch();return}catch(e){_voiceBusy=false}
+ }
+ if(startWebVoice())return;
+ voiceUI(false,'🎤 Voice search isn\'t available in this browser — tap the search box and use the keyboard mic, or hold the Fire Stick remote mic and speak.');
+ $('q').focus();
+};
 function focusEl(el){if(!el)return;try{el.focus({preventScroll:true})}catch(e){el.focus()}
  let card=el.closest?el.closest('#results .card'):null,box=$('results');
  if(card&&box){let top=card.offsetTop-box.offsetTop,bot=top+card.offsetHeight;
