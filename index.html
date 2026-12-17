@@ -770,6 +770,9 @@ body:has(#hud:not(.hide)) #menuPill{display:none!important}
 
 /* Main selected running outline */
 .card:focus-within,.card button:focus{outline:3px solid #ffa028!important;outline-offset:3px;box-shadow:0 0 0 3px #72b2ec,0 0 24px rgba(255,160,40,.8)!important}
+
+#playerWrap{transition:none!important}
+#quickEmoji{overflow-x:auto!important;scrollbar-width:none}
 </style></head><body><div id="stage"><div id="splash"><img class="logo" alt=""><div style="font-size:24px;opacity:.85"><span class="brandPowered">powered by</span> <span class="brandName" style="font-family:'Great Vibes',cursive">dMabidz</span> <span class="brandKaraoke" style="font-family:'Great Vibes',cursive">Studios</span></div></div>
 <script>window.__splashT=Date.now();window.__killSplash=function(){var left=3000-(Date.now()-window.__splashT);if(left>0){setTimeout(window.__killSplash,left);return}try{var s=document.getElementById('splash');if(s&&s.parentNode)s.parentNode.removeChild(s);var q=document.getElementById('q');if(q&&!new URLSearchParams(location.search).get('room'))q.focus()}catch(e){}};setTimeout(window.__killSplash,3000);window.addEventListener('error',function(){setTimeout(window.__killSplash,50)},true);</script>
 <!-- Screen 1 Home -->
@@ -1512,7 +1515,7 @@ let hudT=null,menuT=null;
 function hideMenuPill(){let p=$('menuPill'),e=$('menuEdge');if(!p)return;if($('sing').classList.contains('on')&&!$('hud').classList.contains('hide')){clearTimeout(menuT);menuT=setTimeout(hideMenuPill,2000);return}p.classList.add('idle');if(e)e.classList.add('armed')}
 function showMenuPill(ms){let p=$('menuPill'),e=$('menuEdge');if(!p)return;p.classList.remove('idle');if(e)e.classList.remove('armed');clearTimeout(menuT);menuT=setTimeout(hideMenuPill,ms||5000)}
 window._showMenuPill=showMenuPill;window._hideMenuPill=hideMenuPill;
-function showHud(){$('hud').classList.remove('hide');setTimeout(()=>{let b=document.getElementById('pauseBtn');if(b)b.focus()},50);showMenuPill(8500);clearTimeout(hudT);hudT=setTimeout(()=>{$('hud').classList.add('hide');showMenuPill(2500)},6000)}
+function showHud(){let was=$('hud').classList.contains('hide');$('hud').classList.remove('hide');if(was)setTimeout(()=>{let b=document.getElementById('pauseBtn');if(b)b.focus({preventScroll:true})},50);showMenuPill(8500);clearTimeout(hudT);hudT=setTimeout(()=>{$('hud').classList.add('hide');showMenuPill(2500)},6000)}
 function hideHudMenu(){clearTimeout(hudT);clearTimeout(menuT);$('hud').classList.add('hide');let p=$('menuPill'),e=$('menuEdge');if(p)p.classList.add('idle');if(e)e.classList.add('armed')}
 window._hideHudMenu=hideHudMenu;
 ['mousemove','touchstart','pointerdown','keydown'].forEach(ev=>document.addEventListener(ev,e=>{if(e.target&&(e.target.id==='menuPill'||e.target.id==='menuEdge'))return;if($('sing').classList.contains('on'))showHud()},true));
