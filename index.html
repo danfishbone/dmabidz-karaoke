@@ -644,6 +644,11 @@ body.guest #editNameBtn{min-height:52px;border-radius:999px}
 .card .row button{min-height:60px;font-size:18px}
 #queueBtn{min-height:64px!important;width:100%;font-size:20px!important}
 body.guest h1{font-size:clamp(20px,6vw,30px)!important;white-space:normal!important;overflow-wrap:anywhere}
+
+/* Only comments opaque Dec 16 */
+.floatItem.comment{background:#182029!important;opacity:1!important}
+.selfieFloat{opacity:.92}.selfieFloat .cap{background:rgba(18,25,34,.55)!important}
+.floatItem:not(.comment){opacity:.9}
 </style></head><body><div id="stage"><div id="splash"><img class="logo" alt=""><h2><span class="brandName">dMabidz</span> <span class="brandKaraoke">Karaoke</span></h2><div style="font-size:24px;opacity:.85">powered by dMabidz Studios</div></div>
 <script>window.__splashT=Date.now();window.__killSplash=function(){var left=3000-(Date.now()-window.__splashT);if(left>0){setTimeout(window.__killSplash,left);return}try{var s=document.getElementById('splash');if(s&&s.parentNode)s.parentNode.removeChild(s);var q=document.getElementById('q');if(q&&!new URLSearchParams(location.search).get('room'))q.focus()}catch(e){}};setTimeout(window.__killSplash,3000);window.addEventListener('error',function(){setTimeout(window.__killSplash,50)},true);</script>
 <!-- Screen 1 Home -->
