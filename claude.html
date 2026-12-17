@@ -1,0 +1,1780 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>dMabidz Karaoke</title>
+<meta name="theme-color" content="#0c1219">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="dMabidz">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230c1219'/%3E%3Ccircle cx='32' cy='32' r='22' fill='%23c8560c'/%3E%3Crect x='27' y='15' width='10' height='22' rx='5' fill='%23fff'/%3E%3Cpath d='M20 31a12 12 0 0 0 24 0M32 43v7M25 50h14' stroke='%23fff' stroke-width='3' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Jost:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0c1219;--bg2:#131c26;--card:#1c2835;--card2:#26364a;--accent:#c8560c;--steel:#5b9bd5;--gold:#ffa24a;--pale:#c3d0dd;--cyan:#6ec1e4;--orange:#e07b1f;--ok:#4fd08a;--bad:#e0705f;--safeB:env(safe-area-inset-bottom,0px);--safeT:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:#fff;font:400 16px/1.35 Jost,system-ui,Roboto,Arial,sans-serif;overscroll-behavior:none}
+[hidden]{display:none!important}
+button,input,textarea,select{font:inherit}
+button{color:#fff;background:var(--accent);font-weight:700;border:0;border-radius:12px;padding:.6em 1em;min-height:44px;cursor:pointer;touch-action:manipulation;transition:transform .08s}
+button:active{transform:scale(.96)}
+button:disabled{opacity:.45;cursor:default;transform:none}
+button.alt{background:var(--card2)}
+button.ghost{background:transparent;border:2px solid rgba(255,255,255,.25)}
+button.ok{background:#1f8a55}
+button.bad{background:#a8322a}
+button.sm{min-height:36px;padding:.3em .7em;font-size:.9em;border-radius:10px}
+input,textarea,select{background:#fff;color:#111;border:3px solid transparent;border-radius:12px;padding:.6em .8em;min-width:0;width:100%}
+textarea{resize:vertical;min-height:6em}
+label{display:block;font-weight:600;color:var(--pale);margin:.6em 0 .2em}
+:focus-visible{outline:4px solid var(--gold);outline-offset:2px}
+h2,h3{margin:0}
+small,.muted{color:#9fb3c8}
+.brand{font-family:'Great Vibes',cursive;font-weight:400;color:var(--steel);font-size:1.9em;line-height:1;white-space:nowrap;text-shadow:0 0 .6em rgba(200,86,12,.4)}
+.ttl{font-weight:700;color:#fff;margin:0;line-height:1.15;overflow-wrap:anywhere}
+h1.ttl{font-size:1.9em}
+.logo{flex:0 0 auto;width:2.4em;height:2.4em;border-radius:.55em;display:block}
+.logo.big{width:min(30vmin,9em);height:min(30vmin,9em)}
+.huge{width:100%;min-height:64px;font-size:1.25em}
+/* cold-start splash: logo centred + fitted on phone and TV, shown 10 s */
+#splash{position:fixed;inset:0;z-index:200;background:radial-gradient(120% 90% at 50% 30%,#1d2a38,#0c1219 65%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2vmin;padding:4vmin;text-align:center;animation:splashOut .5s ease 9.5s forwards}
+#splash .splashLogo{width:min(52vmin,74vw,46dvh);height:min(52vmin,74vw,46dvh);filter:drop-shadow(0 0 4vmin rgba(200,86,12,.4))}
+#splash .pw{font-family:Jost,system-ui,sans-serif;font-weight:400;font-size:clamp(14px,3vmin,30px);letter-spacing:.14em;color:var(--pale)}
+#splash .studio{font-family:'Great Vibes',cursive;font-weight:400;font-size:clamp(44px,10vmin,110px);line-height:1.1;color:#fff;max-width:94vw}
+@keyframes splashOut{to{opacity:0;visibility:hidden;pointer-events:none}}
+.view{position:fixed;inset:0}
+.center{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.8em;padding:1.5em;text-align:center;overflow:auto}
+.center .box{width:min(26em,100%);text-align:left}
+.hint{color:#9fb3c8;font-size:.9em;margin:.4em 0 0}
+.err{color:var(--bad)}
+.chip{background:var(--card2);border-radius:999px;padding:.25em .8em;font-size:.9em;white-space:nowrap}
+.dot{display:inline-block;width:.7em;height:.7em;border-radius:50%;background:#888;margin-right:.4em;vertical-align:middle}
+.dot.on{background:var(--ok);box-shadow:0 0 .5em var(--ok)}.dot.wait{background:var(--orange)}.dot.off{background:var(--bad)}
+.row{display:flex;gap:.5em;align-items:center}.row>*{min-width:0}.grow{flex:1}.wrap{flex-wrap:wrap}
+.list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:.45em}
+.card{background:var(--card);border-radius:14px;padding:.6em .7em}
+.empty{color:#9fb3c8;padding:.8em .2em}
+
+/* ---------- toasts ---------- */
+#toasts{position:fixed;left:50%;top:calc(var(--safeT) + 1em);transform:translateX(-50%);z-index:100;display:flex;flex-direction:column;gap:.5em;align-items:center;pointer-events:none;width:min(36em,94vw)}
+.toast{background:rgba(12,18,25,.96);border:2px solid var(--steel);border-radius:12px;padding:.6em 1em;font-weight:700;text-align:center;animation:pop .25s ease-out}
+@keyframes pop{from{opacity:0;transform:translateY(-.6em)}to{opacity:1;transform:none}}
+
+/* ---------- sheets / overlays ---------- */
+.overlay{position:fixed;inset:0;z-index:50;background:rgba(8,12,17,.96);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1em;padding:1.2em;text-align:center;overflow:auto}
+.sheet{position:fixed;left:50%;bottom:0;transform:translate(-50%,105%);width:min(36em,100%);max-height:88dvh;overflow:auto;z-index:60;background:var(--bg2);border:2px solid var(--steel);border-bottom:0;border-radius:20px 20px 0 0;padding:1em 1em calc(1em + var(--safeB));box-shadow:0 -12px 40px rgba(0,0,0,.6);visibility:hidden;transition:transform .25s ease,visibility .25s}
+.sheet.on{transform:translate(-50%,0);visibility:visible}
+.sheet h3{margin-bottom:.6em}
+.sheet .row.wrap button{flex:1 1 9em}
+
+/* ---------- picker (shared TV + phone) ---------- */
+.pk form{display:flex;gap:.5em}
+.pk .chips{display:flex;gap:.4em;overflow-x:auto;padding:.5em 0;scrollbar-width:none}.pk .chips::-webkit-scrollbar{display:none}
+.pk .chips button{flex:0 0 auto;min-height:46px;padding:.2em .9em;border-radius:999px;background:var(--card2);font-size:.9em}
+.pk .chips button.on{background:var(--accent)}
+.pk-status{min-height:1.4em;color:var(--pale);margin:.2em 0}
+.song{display:flex;gap:.7em;align-items:center;background:var(--card);border-radius:14px;padding:.5em;min-width:0;content-visibility:auto;contain-intrinsic-size:auto 5.5em}
+.song img{width:7.2em;aspect-ratio:16/9;object-fit:cover;border-radius:10px;background:#0f1720;flex:0 0 auto}
+.song .t{flex:1;min-width:0}.song b{display:block;line-height:1.2;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.song small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.song .acts{display:flex;flex-direction:column;gap:.3em;flex:0 0 auto}
+.pk details{margin-top:.8em;background:var(--bg2);border-radius:14px;padding:.6em .8em}
+.pk summary{cursor:pointer;font-weight:600;color:var(--pale);min-height:32px}
+
+/* ================= TV ================= */
+html.tv{font-size:clamp(13px,2.05vmin,30px)}
+#tv{display:grid;grid-template-columns:minmax(0,1fr) clamp(17em,27vw,28em);grid-template-rows:auto minmax(0,1fr) auto;gap:.7em 1em;padding:.7em 1em;background:radial-gradient(120% 90% at 20% 0%,#1d2a38 0,var(--bg) 60%)}
+#tvTop{grid-column:1/3;display:flex;align-items:center;gap:.8em}
+#tvTop .brand{font-size:2.2em}
+#tvTop .logo{width:2.6em;height:2.6em}
+#tvTop .sp{flex:1}
+#tvTop button{min-height:2.4em}
+#stageWrap{grid-column:1;grid-row:2;min-height:0;display:flex;align-items:center;justify-content:center}
+#stage{position:relative;width:100%;aspect-ratio:16/9;background:#000;border-radius:1em;overflow:hidden;box-shadow:0 0 0 .16em rgba(91,155,213,.55),0 .5em 2em rgba(0,0,0,.6);contain:layout paint}
+#stage iframe,#yt{position:absolute;inset:0;width:100%;height:100%;border:0;pointer-events:none}
+#stage[data-phase=lobby] #yt,#stage[data-phase=voting] #yt,#stage[data-phase=score] #yt,#stage[data-mode=lyrics] #yt{visibility:hidden}
+#lyrics{position:absolute;inset:0;overflow:hidden;background:radial-gradient(ellipse at 50% 0,#26364a,#0c1219 70%);visibility:hidden}
+#stage[data-mode=lyrics][data-phase=playing] #lyrics{visibility:visible}
+#lyricsText{padding:0 30%;text-align:center;font-weight:700;font-size:2.8em;line-height:1.35;color:var(--gold);text-shadow:0 .05em .3em rgba(0,0,0,.6);animation:none;will-change:transform}
+#lyricsText p{margin:0 0 .5em}#lyricsText p.gap{height:1em}
+@keyframes lyr{from{transform:translateY(0)}to{transform:translateY(var(--dist))}}
+.layer{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.5em;text-align:center;padding:1.5em;background:radial-gradient(120% 100% at 50% 0,#26364a 0,#0c1219 70%)}
+.layer h2{font-size:2.2em;line-height:1.15}
+.layer .big{font-size:3.2em;font-weight:700;line-height:1.1}
+#lobby .qrBig{background:#fff;border-radius:1em;overflow:hidden;width:min(15em,60%);box-shadow:0 0 0 .25em var(--steel)}
+.qrBig:empty,.qrS:empty{display:none}
+#lobby .qrBig img,#qrPanel img{display:block;width:100%;height:auto}
+.scanTxt{color:#0c1219;font-weight:700;text-align:center;padding:.3em}
+.codeBig{font-size:3em;font-weight:700;letter-spacing:.25em;color:var(--gold);padding-left:.25em}
+.urlTxt{font-size:1em;color:var(--pale);word-break:break-all;max-width:90%}
+.warn{background:rgba(255,138,0,.18);border:2px solid var(--orange);border-radius:12px;padding:.5em .8em;color:#ffe2c0;max-width:90%}
+#hud{position:absolute;left:0;right:0;bottom:0;display:flex;gap:.5em;justify-content:center;padding:2.5em 1em .8em;background:linear-gradient(transparent,rgba(0,0,0,.85));transition:opacity .35s;z-index:5}
+#hud.hide{opacity:0;pointer-events:none}
+#hud button{flex:1 1 0;max-width:9em;min-height:2.4em;padding:.3em .4em;font-size:.95em;white-space:nowrap}
+.progress{height:.5em;border-radius:99px;background:rgba(255,255,255,.18);overflow:hidden}
+.progress i{display:block;height:100%;width:100%;background:linear-gradient(90deg,var(--accent),var(--gold));transform-origin:left;transform:scaleX(0)}
+#bottom{grid-column:1;grid-row:3;display:flex;gap:1em;align-items:stretch;min-height:0}
+#nowBar{flex:1;min-width:0;background:var(--bg2);border-radius:1em;padding:.6em .9em;display:flex;flex-direction:column;gap:.35em;justify-content:center}
+#nowBar b{font-size:1.25em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#nowBar .l1{display:flex;gap:.7em;align-items:center}
+.avatar{flex:0 0 auto;width:2.4em;height:2.4em;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--orange));display:grid;place-items:center;font-weight:700;font-size:1.1em}
+#side{grid-column:2;grid-row:2/4;display:flex;flex-direction:column;gap:.6em;min-height:0;position:relative;z-index:35}
+#selfieZone{flex:1;min-height:6em;position:relative;overflow:hidden}
+.panel{background:var(--bg2);border:1px solid rgba(255,255,255,.1);border-radius:1em;padding:.55em .8em;min-height:0}
+.panel h3{font-size:.95em;font-weight:600;color:var(--pale);margin-bottom:.35em}
+#qrPanel{display:flex;gap:.8em;align-items:center}
+#qrPanel .qrS{flex:0 0 8.6em;background:#fff;border-radius:.6em;overflow:hidden}
+#qrPanel .qrInfo{min-width:0}
+#qrPanel .code{font-size:2em;font-weight:700;letter-spacing:.18em;color:var(--gold);line-height:1}
+#qrPanel small{display:block;word-break:break-all;line-height:1.2}
+.qrow{display:flex;gap:.5em;align-items:center;white-space:nowrap}
+.qrow span.n{color:var(--gold);font-weight:700;min-width:1.2em}
+.qrow .tx{overflow:hidden;text-overflow:ellipsis;min-width:0}
+.qrow small{margin-left:auto;padding-left:.5em;overflow:hidden;text-overflow:ellipsis}
+.medal{width:1.6em;text-align:center}
+#cmtLeft{position:absolute;left:2%;top:9%;width:26%;display:flex;flex-direction:column;gap:.5em;align-items:flex-start;pointer-events:none;z-index:4}
+.cmt{width:fit-content;max-width:100%;background:rgba(19,28,38,.85);border-left:.25em solid var(--accent);border-radius:.7em;padding:.4em .8em;font-size:1.05em;font-weight:600;overflow-wrap:anywhere;animation:pop .3s ease-out}
+.selfie{position:absolute;width:7.2em;padding:.3em .3em .45em;background:#fff;color:#222;border:0;border-radius:.3em;min-height:0;font-size:.8em;box-shadow:0 .4em 1em rgba(0,0,0,.55);transform:rotate(var(--rot,0deg));animation:selIn .45s cubic-bezier(.2,1.4,.4,1);cursor:pointer}
+.selfie img{display:block;width:100%;aspect-ratio:1;object-fit:cover;pointer-events:none}
+.selfie span{display:block;margin-top:.3em;line-height:1.15;overflow-wrap:anywhere;font-size:.85em;font-weight:700}
+.selfie:focus-visible{outline:.3em solid var(--gold)}
+@keyframes selIn{from{transform:rotate(var(--rot,0deg)) scale(.2);opacity:0}to{transform:rotate(var(--rot,0deg)) scale(1);opacity:1}}
+#floatLayer{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:30}
+.fl{position:absolute;bottom:-3em;font-size:3.2em;will-change:transform,opacity;animation:floatUp var(--d,3s) ease-out forwards}
+@keyframes floatUp{0%{transform:translate3d(0,0,0) scale(.6);opacity:0}12%{opacity:1;transform:translate3d(0,-8vh,0) scale(1)}100%{transform:translate3d(var(--sx,20px),-100vh,0) rotate(var(--rot,0deg));opacity:0}}
+#celebrate{position:absolute;inset:0;z-index:7;display:none;flex-direction:column;align-items:center;justify-content:center;background:rgba(12,18,25,.82);pointer-events:none}
+#celebrate.on{display:flex;animation:pop .3s}
+#celebrate .big{font-size:6em}#celebrate .msg{font-size:2.6em;font-weight:700;color:var(--gold)}
+.confetti{position:fixed;top:-3vh;width:.7em;height:1.1em;z-index:90;pointer-events:none;will-change:transform;animation:fall var(--d,3.5s) linear forwards}
+@keyframes fall{to{transform:translate3d(var(--x,0),108vh,0) rotate(720deg)}}
+#vote .count{font-size:2em;color:var(--gold);font-weight:700}
+#vote .progress{width:60%;height:.7em}
+#vote .progress i{animation:drain var(--secs,15s) linear forwards;transform:scaleX(1)}
+@keyframes drain{to{transform:scaleX(0)}}
+.scoreMini{position:absolute;top:3%;right:2.5%;width:27%;z-index:4;background:rgba(19,28,38,.92);border:.15em solid var(--steel);border-radius:.9em;padding:.5em .8em;text-align:left;pointer-events:none;animation:pop .3s ease-out}
+.scoreMini .top{display:flex;align-items:baseline;gap:.6em}
+.scoreMini .num{font-size:2.4em;font-weight:700;line-height:1}.scoreMini .num small{font-size:.4em;color:var(--pale)}
+.scoreMini .grade{font-size:1.4em;font-weight:700;color:var(--gold);margin-left:auto}
+.scoreMini .who{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.scoreMini small{display:block;color:var(--pale);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.scoreMini .bars{margin-top:.4em;gap:.3em;font-size:.8em}.scoreMini .progress{height:.45em}
+.bars{display:flex;flex-direction:column;gap:.4em;margin-top:.7em;text-align:left}
+.bars .progress i{transform-origin:left center;transform:scaleX(var(--w,0));transition:transform 1.1s ease-out}
+.menuGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(11em,1fr));gap:.5em}
+#hostMenu{width:min(46em,100%);}
+.pinBox{background:var(--card);border-radius:12px;padding:.5em .8em;margin-bottom:.8em}
+.pinBox b{font-size:1.4em;letter-spacing:.2em;color:var(--gold)}
+.podium{display:flex;align-items:flex-end;justify-content:center;gap:.8em;width:min(34em,100%);margin:.5em 0}
+.podium>div{flex:1;border-radius:.8em .8em 0 0;padding:.6em .4em;background:linear-gradient(var(--card2),var(--card));display:flex;flex-direction:column;align-items:center;gap:.2em;min-width:0;word-break:break-word}
+.podium .p1{min-height:11em;background:linear-gradient(#e07b1f,#a8322a)}.podium .p2{min-height:8em}.podium .p3{min-height:6em}
+.podium .nm{font-weight:700;font-size:1.1em}.podium .pt{font-size:1.6em;font-weight:700;color:var(--gold)}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(9em,1fr));gap:.7em;width:min(60em,100%)}
+.gal figure{margin:0;position:relative;background:#fff;color:#222;padding:.3em .3em .5em;border-radius:.3em}
+.gal img{width:100%;aspect-ratio:1;object-fit:cover;display:block}
+.gal figcaption{font-size:.85em;font-weight:700;text-align:center;word-break:break-word}
+.gal button{position:absolute;right:.2em;top:.2em;min-height:2em;width:2em;padding:0;border-radius:50%}
+@media (max-aspect-ratio:1/1){
+ #tv{grid-template-columns:1fr;grid-template-rows:auto auto auto auto;overflow-y:auto}
+ #tvTop,#stageWrap,#bottom,#side{grid-column:1}#stageWrap{grid-row:2}#bottom{grid-row:3}#side{grid-row:4}
+}
+
+/* ================= PHONE ================= */
+html.phone{font-size:16px}
+#phoneApp{position:absolute;inset:0}
+#pHead{position:absolute;top:0;left:0;right:0;height:calc(54px + var(--safeT));padding:var(--safeT) 12px 0;display:flex;align-items:center;gap:.6em;background:var(--bg2);border-bottom:1px solid rgba(255,255,255,.1);z-index:5}
+#pHead .brand{font-size:1.55em;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
+#pHead .logo{width:38px;height:38px}
+@media (max-width:420px){#pConn .ct{display:none}}
+#pHead button{min-height:44px;padding:.2em .7em}
+#banner{position:absolute;top:calc(54px + var(--safeT));left:0;right:0;z-index:4}
+#banner div{padding:.5em 1em;background:var(--orange);color:#1a0a00;font-weight:700;text-align:center}
+#banner div.good{background:var(--ok)}
+#panes{position:absolute;top:calc(54px + var(--safeT));bottom:calc(68px + var(--safeB));left:0;right:0}
+.pane{position:absolute;inset:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:12px;display:none;overscroll-behavior:contain}
+.pane.on{display:block}
+#pNav{position:absolute;left:0;right:0;bottom:0;height:calc(68px + var(--safeB));padding-bottom:var(--safeB);display:flex;background:var(--bg2);border-top:1px solid rgba(255,255,255,.12);z-index:5}
+#pNav button{flex:1;border-radius:0;background:transparent;min-height:68px;padding:.2em;font-size:.78em;color:#9fb3c8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.1em}
+#pNav button span{font-size:1.9em;line-height:1}
+#pNav button.on{color:#fff;background:var(--card)}
+#pNav button.on span{filter:drop-shadow(0 0 .3em var(--accent))}
+.h2{font-size:1.15em;font-weight:700;margin:.2em 0 .5em;color:var(--pale)}
+.nowCard{background:linear-gradient(135deg,var(--card2),var(--card));border:2px solid var(--steel);border-radius:16px;padding:.7em .9em;margin-bottom:.8em}
+.pqi{display:flex;gap:.5em;align-items:center;background:var(--card);border-radius:14px;padding:.5em .6em}
+.pqi .n{color:var(--gold);font-weight:700;min-width:1.3em;text-align:center}
+.pqi .t{flex:1;min-width:0}.pqi .t b,.pqi .t small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pqi .b{display:flex;gap:.3em;flex:0 0 auto}.pqi .b button{min-width:40px;min-height:40px;padding:.2em .5em}
+.pqi.mine{border:2px solid var(--steel)}
+.emo{display:grid;grid-template-columns:repeat(auto-fill,minmax(3.4em,1fr));gap:.4em}
+.emo button{font-size:1.7em;padding:.15em;background:var(--card);min-height:52px;border-radius:14px}
+.tabs{display:flex;gap:.4em;overflow-x:auto;padding:.3em 0 .6em;scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}
+.tabs button{flex:0 0 auto;min-height:38px;padding:.2em .9em;border-radius:999px;background:var(--card2);font-size:.9em}
+.tabs button.on{background:var(--accent)}
+.sect{background:var(--bg2);border-radius:16px;padding:.8em;margin-bottom:.9em}
+.stars{display:grid;grid-template-columns:repeat(5,1fr);gap:.5em}
+.stars button{font-size:1.5em;min-height:56px;background:var(--card2)}
+.stars button.on{background:var(--accent)}
+#camLayer video{width:min(92vw,60vh);aspect-ratio:1;object-fit:cover;border-radius:16px;background:#000}
+#camLayer video.mirror{transform:scaleX(-1)}
+#selfiePrev{width:min(92vw,50vh);aspect-ratio:1;object-fit:cover;border-radius:16px}
+.rank{display:flex;align-items:center;gap:.6em;background:var(--card);border-radius:14px;padding:.55em .7em}
+.rank .n{font-size:1.3em;min-width:1.6em;text-align:center}.rank .t{flex:1;min-width:0}.rank .t b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rank .pt{font-size:1.4em;font-weight:700;color:var(--gold)}
+.rank.me{outline:2px solid var(--steel)}
+
+@media (prefers-reduced-motion:reduce){.fl,.confetti,.toast,.cmt,.selfie,.scoreMini{animation-duration:.01s!important}.sheet{transition:none}#vote .progress i{animation:none}}
+html.phone button{min-height:52px;font-size:1.05rem}
+html.phone button.sm{min-height:48px;padding:.3em .8em;font-size:1rem}
+html.phone .pqi .b button{min-width:48px;min-height:48px}
+html.phone input,html.phone textarea{font-size:1rem}
+html.phone input:not([type=file]){min-height:52px}
+#reactBar{display:flex;gap:.4em;align-items:stretch}
+#reactBar>button{min-height:60px;padding:.1em;font-size:1.55rem;flex:1 1 0;min-width:0;border-radius:14px}
+#quickEmoji{display:flex;gap:.4em;flex:5 1 0;min-width:0}
+#quickEmoji button{flex:1 1 0;min-width:0;min-height:60px;padding:.1em;font-size:1.55rem;border-radius:14px;background:var(--card)}
+#reactBar>#emojiMore{font-size:1rem;flex:1.6 1 0}
+.sheet .emo{grid-template-columns:repeat(5,1fr)}
+</style>
+</head>
+<body>
+
+<!-- shared vintage-mic logo (single source: header, splash, chooser and QR centre all use it) -->
+<svg id="logoDefs" width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id="lgBg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#26364a"/><stop offset="1" stop-color="#0c1219"/></linearGradient>
+    <linearGradient id="lgMetal" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8fa4b9"/><stop offset=".45" stop-color="#eef4fa"/><stop offset="1" stop-color="#6f8499"/></linearGradient>
+    <clipPath id="lgHead"><ellipse cx="100" cy="76" rx="36" ry="44"/></clipPath>
+  </defs>
+  <symbol id="logoSym" viewBox="0 0 200 200">
+    <rect width="200" height="200" rx="46" fill="url(#lgBg)"/>
+    <path d="M50 112Q50 160 100 160Q150 160 150 112" fill="none" stroke="#c8560c" stroke-width="8" stroke-linecap="round"/>
+    <rect x="93" y="158" width="14" height="20" rx="5" fill="url(#lgMetal)"/>
+    <rect x="66" y="176" width="68" height="10" rx="5" fill="#6f8499"/>
+    <path d="M84 118h32l-5 18H89z" fill="url(#lgMetal)"/>
+    <ellipse cx="100" cy="76" rx="36" ry="44" fill="url(#lgMetal)"/>
+    <g clip-path="url(#lgHead)" stroke="#3f6f9c" stroke-width="3.2" opacity=".8">
+      <path d="M72 30v100M86 30v100M100 30v100M114 30v100M128 30v100"/><path d="M60 50h80M60 64h80M60 78h80M60 92h80M60 106h80"/>
+      <rect x="60" y="70" width="80" height="11" fill="#c8560c" stroke="none" opacity="1"/>
+    </g>
+    <ellipse cx="100" cy="76" rx="36" ry="44" fill="none" stroke="#dfe9f3" stroke-width="3" opacity=".6"/>
+  </symbol>
+</svg>
+
+<!-- ============ COLD-START SPLASH (10 s) ============ -->
+<div id="splash" role="img" aria-label="Powered by dMabidz Studios">
+  <svg class="splashLogo" viewBox="0 0 200 200" aria-hidden="true"><use href="#logoSym" xlink:href="#logoSym"/></svg>
+  <div class="pw">powered by</div>
+  <div class="studio">dMabidz Studios</div>
+</div>
+
+<!-- ============ ROLE CHOOSER ============ -->
+<section id="chooser" class="view center" hidden>
+  <svg class="logo big" viewBox="0 0 200 200" aria-hidden="true"><use href="#logoSym" xlink:href="#logoSym"/></svg>
+  <h1 class="ttl">dMabidz Karaoke</h1>
+  <p class="muted" style="margin:0">What is this device?</p>
+  <div class="box">
+    <button id="roleHost" data-act="roleHost" class="huge" style="margin-bottom:.8em">📺 TV / Host screen</button>
+    <button data-act="roleGuest" class="alt huge">📱 Phone — join a party</button>
+    <p class="hint">TV or computer: opens the big screen, creates a room and shows the QR code. Phone: scan that QR code, or type the 6-character room code.</p>
+  </div>
+</section>
+
+<!-- ============ TV / HOST ============ -->
+<section id="tv" class="view" hidden>
+  <header id="tvTop">
+    <svg class="logo" viewBox="0 0 200 200" aria-hidden="true"><use href="#logoSym" xlink:href="#logoSym"/></svg>
+    <div class="brand">dMabidz Karaoke</div>
+    <span class="chip" id="tvRoom"></span>
+    <span class="chip" id="tvNet"></span>
+    <span class="sp"></span>
+    <button class="alt" data-act="tvAdd">➕ Add song</button>
+    <button class="alt" data-act="tvMenu">⚙ Menu</button>
+  </header>
+
+  <div id="stageWrap">
+    <div id="stage" data-phase="lobby" data-mode="video">
+      <div id="yt"></div>
+      <div id="lyrics"><div id="lyricsText"></div></div>
+
+      <div id="lobby" class="layer">
+        <h2 class="ttl" id="lobbyTitle">Join the party</h2>
+        <div class="qrBig" id="lobbyQr"></div>
+        <div class="codeBig" id="lobbyCode"></div>
+        <div class="urlTxt" id="lobbyUrl"></div>
+        <div class="warn" id="lobbyWarn" hidden></div>
+        <div id="lobbyNext" class="muted"></div>
+      </div>
+
+      <div id="loading" class="layer" hidden>
+        <h2 class="ttl">Get ready!</h2>
+        <div class="big" id="loadSinger"></div>
+        <div id="loadSong" class="muted"></div>
+        <button data-act="tvPlayNow" id="loadBtn" hidden>▶ Press OK to play</button>
+      </div>
+
+      <div id="vote" class="layer" hidden>
+        <h2 class="ttl">⭐ Rate the performance!</h2>
+        <div class="big" id="vSinger"></div>
+        <div id="vSong" class="muted"></div>
+        <div class="progress"><i id="vBar"></i></div>
+        <div class="count"><span id="vCount">0</span> votes · <span id="vLeft">0</span>s</div>
+        <div class="muted">Open the remote on your phone and pick 1–10</div>
+      </div>
+
+      <div id="score" class="scoreMini" hidden></div>
+      <div id="cmtLeft" aria-live="polite"></div>
+      <div id="celebrate"><div class="big"></div><div class="msg"></div></div>
+
+      <div id="hud" class="hide">
+        <button data-act="hPause" id="hPause">⏸ Pause</button>
+        <button data-act="hRestart" class="alt">⏮ Restart</button>
+        <button data-act="hFinish" class="alt">✔ Score it</button>
+        <button data-act="hSkip" class="alt" data-confirm="Press OK again">⏭ Skip</button>
+        <button data-act="hVolD" class="alt">🔉</button>
+        <button data-act="hVolU" class="alt">🔊</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="bottom">
+    <div id="nowBar">
+      <div class="l1"><div class="avatar" id="nbAv">🎤</div><b id="nbTitle">Waiting for the first song</b><small id="nbTime" style="margin-left:auto"></small></div>
+      <div class="progress"><i id="nbBar"></i></div>
+    </div>
+  </div>
+
+  <aside id="side">
+    <div class="panel" id="qrPanel">
+      <div class="qrS" id="sideQr"></div>
+      <div class="qrInfo"><small>Room code</small><div class="code" id="sideCode"></div><small id="sideUrl"></small></div>
+    </div>
+    <div class="panel" id="upPanel"><h3>Up Next</h3><ol class="list" id="tvQueue" style="padding:0"></ol></div>
+    <div id="selfieZone" aria-label="Selfies"></div>
+    <div class="panel"><h3>Leaderboard</h3><ol class="list" id="tvBoard" style="padding:0"></ol></div>
+  </aside>
+
+  <div id="floatLayer" aria-hidden="true"></div>
+
+  <!-- host menu -->
+  <div class="sheet" id="hostMenu" role="dialog" aria-label="Host menu">
+    <h3>⚙ Host menu</h3>
+    <div class="pinBox">Host remote PIN: <b id="menuPin"></b><br><small>On a phone: join the room, open the <b>Host</b> tab and enter this PIN to control the party.</small></div>
+    <div class="menuGrid" id="menuBtns"></div>
+    <h3 style="margin-top:1em">Queue</h3>
+    <div id="menuQueue" class="list"></div>
+    <h3 style="margin-top:1em">Recent comments</h3>
+    <div id="menuComments" class="list"></div>
+    <h3 style="margin-top:1em">Join link (used for the QR code)</h3>
+    <div class="row"><input id="baseIn" placeholder="https://your-host/dmabidz-karaoke.html" inputmode="url" autocomplete="off"><button data-act="saveBase" class="alt">Save</button></div>
+    <p class="hint" id="baseHint"></p>
+    <h3 style="margin-top:1em">Guests &amp; selfie approvals</h3>
+    <div id="menuGuests" class="list"></div>
+    <div class="row" style="margin-top:1em"><button class="alt grow" data-act="closeSheets">Close</button></div>
+  </div>
+
+  <div class="sheet" id="tvPicker" role="dialog" aria-label="Add a song">
+    <h3>➕ Add a song to the queue</h3>
+    <div class="pk" id="tvPk"></div>
+    <div class="row" style="margin-top:1em"><button class="alt grow" data-act="closeSheets">Close</button></div>
+  </div>
+
+  <div class="sheet" id="recSheet" role="dialog" aria-label="Recommended songs">
+    <h3>⭐ Recommended</h3>
+    <div id="recList" class="list"></div>
+    <div class="row" style="margin-top:1em"><button class="alt grow" data-act="closeSheets">Close</button></div>
+  </div>
+
+  <div class="overlay" id="results" hidden></div>
+  <div class="overlay" id="gallery" hidden></div>
+  <div class="overlay" id="gate" hidden>
+    <svg class="logo big" viewBox="0 0 200 200" aria-hidden="true"><use href="#logoSym" xlink:href="#logoSym"/></svg>
+    <h1 class="ttl">TV / host screen · room <span id="gateCode" style="color:var(--gold)"></span></h1>
+    <p class="muted" style="margin:0;max-width:34em">Press OK to start the party. This unlocks sound, goes fullscreen where the browser allows it and keeps the screen awake.</p>
+    <button id="gateBtn" data-act="gateStart" class="huge" style="max-width:20em">▶ Start party</button>
+  </div>
+</section>
+
+<!-- ============ PHONE / GUEST ============ -->
+<section id="phone" class="view" hidden>
+  <div id="joinScreen" class="center">
+    <svg class="logo big" viewBox="0 0 200 200" aria-hidden="true"><use href="#logoSym" xlink:href="#logoSym"/></svg>
+    <h1 class="ttl">Join the party</h1>
+    <div class="box">
+      <label for="jCode">Room code</label>
+      <input id="jCode" maxlength="6" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="ABC123">
+      <label for="jName">Your name</label>
+      <input id="jName" maxlength="20" autocomplete="nickname" placeholder="Singer name">
+      <button id="jGo" data-act="join" class="huge" style="margin-top:1em">🎤 Join party</button>
+      <p class="hint err" id="jMsg"></p>
+    </div>
+  </div>
+
+  <div id="phoneApp" hidden>
+    <header id="pHead">
+      <svg class="logo" viewBox="0 0 200 200" aria-hidden="true"><use href="#logoSym" xlink:href="#logoSym"/></svg>
+      <div class="brand">dMabidz Karaoke</div>
+      <span class="chip" id="pConn"><i class="dot wait"></i>Connecting</span>
+      <button class="alt" data-act="rename" id="pName" aria-label="Change name">✏️</button>
+    </header>
+    <div id="banner" aria-live="polite"></div>
+    <main id="panes">
+      <div class="pane on" id="pane-songs"><div class="pk" id="phonePk"></div></div>
+      <div class="pane" id="pane-queue"></div>
+      <div class="pane" id="pane-react">
+        <div id="reactBar" role="group" aria-label="Camera and reactions">
+          <button class="alt" data-act="selfieCam" aria-label="Take a selfie">📷</button>
+          <span id="quickEmoji"></span>
+          <button class="alt" id="emojiMore" data-act="emojiMore" aria-haspopup="dialog">More</button>
+        </div>
+        <div class="row" style="margin-top:.7em">
+          <input id="cIn" maxlength="80" placeholder="Say something…" enterkeyhint="send" aria-label="Say something">
+          <button id="cSend" data-act="sendComment" style="flex:0 0 auto">Send</button>
+        </div>
+        <p class="hint" id="cHint">Comments and selfies show on the TV. If the camera is blocked, choose “Upload instead”.</p>
+        <input type="file" id="selfieFile" accept="image/*" capture="user" hidden>
+      </div>
+      <div class="pane" id="pane-scores"></div>
+      <div class="pane" id="pane-host"></div>
+    </main>
+    <nav id="pNav">
+      <button data-tab="songs" class="on"><span>🎵</span>Songs</button>
+      <button data-tab="queue"><span>📜</span>Queue</button>
+      <button data-tab="react"><span>🎉</span>React</button>
+      <button data-tab="scores"><span>🏆</span>Scores</button>
+      <button data-tab="host"><span>🎛</span>Host</button>
+    </nav>
+  </div>
+
+  <div class="sheet" id="voteSheet" role="dialog" aria-label="Vote"></div>
+  <div class="sheet" id="emojiSheet" role="dialog" aria-label="More reactions">
+    <div class="row"><h3 class="grow" style="margin:0">More reactions</h3><button class="alt" data-act="closeSheets" aria-label="Close">✕</button></div>
+    <div class="tabs" id="emoTabs"></div>
+    <div class="emo" id="emoGrid"></div>
+  </div>
+  <div class="sheet" id="selfieSheet" role="dialog" aria-label="Selfie preview">
+    <h3>📷 Send to the TV</h3>
+    <div class="row" style="justify-content:center"><img id="selfiePrev" alt="Selfie preview"></div>
+    <input id="selfieCap" maxlength="60" placeholder="Caption (optional)" style="margin-top:.6em">
+    <div class="row wrap" style="margin-top:.6em"><button data-act="selfieSend" class="grow">Send to TV</button><button data-act="selfieRetake" class="alt grow">Retake</button><button data-act="closeSheets" class="ghost grow">Cancel</button></div>
+  </div>
+  <div class="overlay" id="camLayer" hidden>
+    <video id="camVideo" autoplay playsinline muted></video>
+    <p class="hint" id="camMsg"></p>
+    <div class="row wrap" style="justify-content:center">
+      <button data-act="camShot" id="camShot">● Capture</button>
+      <button data-act="camFlip" class="alt">🔄 Flip</button>
+      <button data-act="camUpload" class="alt">🖼 Upload instead</button>
+      <button data-act="camClose" class="ghost">Cancel</button>
+    </div>
+  </div>
+</section>
+
+<div id="toasts" aria-live="polite"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+'use strict';
+/* =====================================================================
+   dMabidz Karaoke — single-file app
+   SETUP
+   • Serve this file over http(s) — NOT file://. YouTube embeds refuse to play from file:// and phones
+     can't open file:// links. Quick LAN host:  python3 -m http.server 8000  then open
+     http://<computer-LAN-IP>:8000/dmabidz-karaoke.html on the TV and choose "TV / Host".
+   • Sync (3 transports at once, see section 2): PeerJS/WebRTC, Firebase relay (needs the RTDB rules
+     shown in section 2), BroadcastChannel (same-browser tabs). Add ?fb=0 to disable the relay.
+   • The QR code is drawn only on TV / computer hosts, never on phones.
+   • Phone camera needs https (or localhost). On plain http, "Upload instead" opens the camera app.
+   • Search uses public Invidious/Piped servers (may be down) or your own YouTube Data API key;
+     pasting a YouTube link always works.
+   Sections: 1 utils · 2 network · 3 search + picker · 4 host engine · 5 player · 6 TV UI · 7 phone UI · 8 boot
+   ===================================================================== */
+
+/* ---------- 1. utils ---------- */
+const $ = id => document.getElementById(id);
+const qsa = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const now = () => Date.now();
+const clamp = (n, a, b) => Math.min(b, Math.max(a, n));
+const enc = encodeURIComponent;
+const fmt = s => { s = Math.max(0, s | 0); return (s / 60 | 0) + ':' + String(s % 60).padStart(2, '0'); };
+const debounce = (f, ms) => { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => f(...a), ms); }; };
+const rid = (n = 6) => {
+  const A = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789', r = new Uint8Array(n);
+  (self.crypto || {}).getRandomValues ? crypto.getRandomValues(r) : r.forEach((_, i) => r[i] = Math.random() * 256);
+  return [...r].map(x => A[x % A.length]).join('');
+};
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} },
+  del(k) { try { localStorage.removeItem(k); } catch (e) {} }
+};
+const BAD = ['fuck', 'shit', 'bitch', 'asshole', 'dick', 'pussy', 'cunt', 'nigger', 'faggot', 'putangina', 'gago', 'tangina', 'pakyu', 'kantot'];
+const BAD_RE = new RegExp(BAD.join('|'), 'gi');
+const plain = (t, n) => String(t ?? '').replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n);
+const clean = (t, n) => plain(t, n).replace(BAD_RE, m => '*'.repeat(m.length));
+const EMOJI_RE = /^[\p{Extended_Pictographic}\uFE0F\u200D\u20E3]{1,12}$/u;
+const IS_PHONE = /iPhone|iPod|Windows Phone|Android[^)]*Mobile/i.test(navigator.userAgent || '') || (matchMedia('(pointer:coarse)').matches && Math.min(screen.width, screen.height) < 500);
+
+function toast(msg, ms = 3000) {
+  const box = $('toasts'); const d = document.createElement('div');
+  d.className = 'toast'; d.textContent = msg; box.appendChild(d);
+  while (box.children.length > 3) box.firstChild.remove();
+  setTimeout(() => d.remove(), ms);
+}
+
+function confetti(n = 50) {
+  const colors = ['#c8560c', '#ffa24a', '#6ec1e4', '#ffffff', '#e07b1f', '#5b9bd5'];
+  const frag = document.createDocumentFragment();
+  for (let i = 0; i < n; i++) {
+    const d = document.createElement('i'); d.className = 'confetti';
+    d.style.left = Math.random() * 100 + 'vw'; d.style.background = colors[i % colors.length];
+    d.style.setProperty('--d', (2.8 + Math.random() * 2) + 's'); d.style.setProperty('--x', (Math.random() * 20 - 10) + 'vw');
+    d.style.animationDelay = Math.random() * .6 + 's'; frag.appendChild(d);
+    setTimeout(() => d.remove(), 6000);
+  }
+  document.body.appendChild(frag);
+}
+
+/* ---------- role + room detection ---------- */
+const URLP = new URLSearchParams(location.search);
+const normRoom = s => String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
+const urlRoom = normRoom(URLP.get('r') || URLP.get('room'));
+function joinBase() {
+  const b = String(store.get('dmz:base', '') || '').trim();
+  if (b) return b.replace(/[?#].*$/, '');
+  return /^https?:$/.test(location.protocol) ? location.origin + location.pathname : '';
+}
+const joinUrl = room => { const b = joinBase(); return b ? b + '?r=' + room : ''; };
+
+/* ---------- 2. network ---------- */
+/* Host = authoritative hub. THREE transports run side by side; whichever reaches a phone first wins:
+   1) PeerJS / WebRTC (direct TV <-> phone, public PeerJS broker used for matchmaking only)
+   2) Firebase Realtime Database relay (your existing project; plain HTTPS/websocket, works where WebRTC is blocked)
+   3) BroadcastChannel (same browser, same origin — two-tab testing, works offline)
+   The relay needs these RTDB rules added (anonymous sign-in must stay enabled):
+     "rooms": { "$room": { "hub": { ".read": "auth != null", ".write": "auth != null" } } }
+   Add  ?fb=0  to the URL to switch the relay off. */
+const FB_ON = URLP.get('fb') !== '0';
+const FB_CFG = { apiKey: 'AIzaSyB4VfB3CLmkfsYaENmS9GiZuFi190hwBLs', authDomain: 'dmabidz-karaoke.firebaseapp.com', databaseURL: 'https://dmabidz-karaoke-default-rtdb.firebaseio.com', projectId: 'dmabidz-karaoke', appId: '1:333764299483:web:a8ff94b7089828754a5afe' };
+let fbPromise = null;
+function loadFirebase() {
+  if (fbPromise) return fbPromise;
+  const load = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
+  fbPromise = (async () => {
+    if (!window.firebase) {
+      const parts = ['app', 'auth', 'database'];
+      try { for (const p of parts) await load(`https://www.gstatic.com/firebasejs/10.12.2/firebase-${p}-compat.js`); }
+      catch (e) { for (const p of parts) await load(`https://cdnjs.cloudflare.com/ajax/libs/firebase/10.12.2/firebase-${p}-compat.min.js`); }
+    }
+    if (!firebase.apps.length) firebase.initializeApp(FB_CFG);
+    try { if (!firebase.auth().currentUser) await firebase.auth().signInAnonymously(); } catch (e) {}
+    return firebase.database();
+  })();
+  fbPromise.catch(() => { fbPromise = null; });
+  return fbPromise;
+}
+
+function createHostNet(room, cb) {
+  const senders = new Map(); let peer = null, bc = null, hub = null, tries = 0, dead = false, peerSt = 'connecting', fbOk = false;
+  const report = () => cb.status(peerSt === 'online' ? 'online' : fbOk ? 'relay' : peerSt);
+  const onData = (m, send) => {
+    if (!m || typeof m !== 'object' || typeof m.uid !== 'string' || m.uid.length > 40) return;
+    senders.set(m.uid, send); cb.msg(m, send);
+  };
+  function mk() {
+    if (dead) return;
+    if (!window.Peer) { peerSt = 'nopeer'; report(); return; }
+    try { peer = new Peer('dmabidz-' + room, { debug: 0 }); } catch (e) { peerSt = 'offline'; report(); return; }
+    peer.on('open', () => { tries = 0; peerSt = 'online'; report(); });
+    peer.on('connection', c => {
+      const send = m => { try { if (c.open) c.send(m); } catch (e) {} };
+      c.on('data', d => onData(d, send));
+      c.on('close', () => { for (const [u, s] of senders) if (s === send) senders.delete(u); });
+      c.on('error', () => {});
+    });
+    peer.on('disconnected', () => { peerSt = 'reconnecting'; report(); setTimeout(() => { try { if (!dead) peer.reconnect(); } catch (e) {} }, 2000); });
+    peer.on('error', err => {
+      if (err.type === 'unavailable-id') {
+        if (++tries <= 4) setTimeout(() => { try { peer.destroy(); } catch (e) {} mk(); }, 2500);
+        else cb.status('idtaken');
+      } else if (['network', 'server-error', 'socket-error', 'socket-closed'].includes(err.type)) { peerSt = 'offline'; report(); }
+    });
+  }
+  if (typeof BroadcastChannel !== 'undefined') {
+    bc = new BroadcastChannel('dmz-' + room);
+    bc.onmessage = e => { const d = e.data; if (d && d.m && d.m.uid) onData(d.m, m => bc.postMessage({ to: d.m.uid, m })); };
+  }
+  if (FB_ON) loadFirebase().then(db => {
+    if (dead) return; const h = db.ref('rooms/' + room + '/hub');
+    const mkSend = uid => m => {   // state snapshots overwrite one node; acks go through an ordered queue
+      try { const j = JSON.stringify(m); (m.t === 'state' ? h.child('state/' + uid).set({ j }) : h.child('out/' + uid).push({ j })).catch(() => {}); } catch (e) {}
+    };
+    h.set({ ready: now() }).then(() => {          // also proves the rules allow writing here
+      if (dead) return; hub = h;
+      h.child('in').on('child_added', snap => {
+        const v = snap.val(); snap.ref.remove().catch(() => {});
+        let m; try { m = JSON.parse(v.j); } catch (e) { return; }
+        if (m && typeof m.uid === 'string' && m.uid.length <= 40) onData(m, mkSend(m.uid));
+      }, () => { fbOk = false; report(); });
+      fbOk = true; report();
+    }, () => { fbOk = false; });
+  }).catch(() => {});
+  mk();
+  return {
+    send(uid, m) { const s = senders.get(uid); if (s) s(m); },
+    each(fn) { for (const [uid, s] of senders) fn(uid, s); },
+    drop(uid) { senders.delete(uid); },
+    close() { dead = true; try { peer && peer.destroy(); } catch (e) {} try { bc && bc.close(); } catch (e) {} try { hub && hub.child('in').off(); hub && hub.remove(); } catch (e) {} }
+  };
+}
+
+function createGuestNet(room, uid, cb) {
+  let peer = null, conn = null, bc = null, hub = null, ready = false, fbReady = false, fbSeen = 0, backoff = 1500, rt = 0, dead = false;
+  // a working relay keeps the status green even while WebRTC is still retrying
+  const status = st => { if (st !== 'online' && now() - fbSeen < 40000) return; cb.status(st); };
+  const post = m => {
+    m.uid = uid;
+    if (ready) { try { conn.send(m); return true; } catch (e) {} }
+    if (fbReady) { try { hub.child('in').push({ j: JSON.stringify(m) }).catch(() => {}); return true; } catch (e) {} }
+    if (bc) { bc.postMessage({ from: uid, m }); return true; }
+    return false;
+  };
+  function dial() {
+    if (dead || !peer || peer.destroyed || (ready && conn && conn.open)) return;
+    status('connecting');
+    let c; try { c = conn = peer.connect('dmabidz-' + room, { reliable: true, serialization: 'json' }); } catch (e) { retry(); return; }
+    const to = setTimeout(() => { if (!c.open) { try { c.close(); } catch (e) {} status('nohost'); retry(); } }, 9000);
+    c.on('open', () => { clearTimeout(to); ready = true; backoff = 1500; cb.status('online'); cb.hello(); });
+    c.on('data', d => cb.msg(d));
+    c.on('close', () => { clearTimeout(to); if (conn === c) { ready = false; if (!dead) { status('lost'); retry(); } } });
+    c.on('error', () => {});
+  }
+  function retry() {
+    if (dead) return; clearTimeout(rt);
+    rt = setTimeout(() => { if (peer && !peer.destroyed && !peer.disconnected) dial(); else boot(); }, backoff);
+    backoff = Math.min(backoff * 1.6, 10000);
+  }
+  function boot() {
+    if (dead) return;
+    if (!window.Peer) { status(bc || FB_ON ? 'connecting' : 'nopeer'); return; }
+    try { peer && peer.destroy(); } catch (e) {}
+    peer = new Peer({ debug: 0 });
+    peer.on('open', dial);
+    peer.on('disconnected', () => { try { peer.reconnect(); } catch (e) {} });
+    peer.on('error', e => {
+      if (e.type === 'peer-unavailable') { status('nohost'); retry(); }
+      else if (['network', 'server-error', 'socket-error', 'socket-closed', 'browser-incompatible'].includes(e.type)) { status('offline'); retry(); }
+    });
+  }
+  if (typeof BroadcastChannel !== 'undefined') {
+    bc = new BroadcastChannel('dmz-' + room);
+    bc.onmessage = e => { const d = e.data; if (d && d.m && (d.to === uid || d.to === '*')) { if (!ready) cb.status('online'); cb.msg(d.m); } };
+  }
+  if (FB_ON) loadFirebase().then(db => {
+    if (dead) return; const h = db.ref('rooms/' + room + '/hub');
+    const feed = v => {
+      if (!v || !v.j) return; let m; try { m = JSON.parse(v.j); } catch (e) { return; }
+      fbSeen = now(); if (!ready) cb.status('online'); cb.msg(m);
+    };
+    h.child('state/' + uid).on('value', s => feed(s.val()), () => {});
+    h.child('out/' + uid).on('child_added', s => { const v = s.val(); s.ref.remove().catch(() => {}); feed(v); }, () => {});
+    h.child('probe/' + uid).set(now()).then(() => { if (dead) return; hub = h; fbReady = true; cb.hello(); }, () => {});
+  }).catch(() => {});
+  boot();
+  return {
+    post,
+    poke() { if (!ready) { clearTimeout(rt); backoff = 1500; retry(); } },
+    close() {
+      dead = true; clearTimeout(rt); try { peer && peer.destroy(); } catch (e) {} try { bc && bc.close(); } catch (e) {}
+      try { if (hub) { hub.child('state/' + uid).off(); hub.child('out/' + uid).off(); } } catch (e) {}
+    }
+  };
+}
+
+/* ---------- 3. search + picker ---------- */
+const Search = (() => {
+  const cache = new Map();
+  const INV = ['https://yt.chocolatemoo53.com', 'https://inv.nadeko.net', 'https://invidious.nerdvpn.de'];
+  const PIP = ['https://pipedapi.kavin.rocks', 'https://api.piped.yt', 'https://pipedapi.adminforge.de'];
+  const decode = s => { const t = document.createElement('textarea'); t.innerHTML = s; return t.value; };
+  async function getJSON(url, ms = 6500) {
+    const c = new AbortController(), t = setTimeout(() => c.abort(), ms);
+    try { const r = await fetch(url, { signal: c.signal }); if (!r.ok) { const e = new Error('http'); e.status = r.status; throw e; } return await r.json(); }
+    finally { clearTimeout(t); }
+  }
+  const firstNonEmpty = ps => new Promise(res => {
+    let left = ps.length; if (!left) return res([]);
+    const miss = () => { if (--left === 0) res([]); };
+    ps.forEach(p => p.then(a => (a && a.length) ? res(a) : miss(), miss));
+  });
+  function parseId(s) {
+    s = String(s || '').trim();
+    const m = s.match(/(?:youtu\.be\/|v=|\/shorts\/|\/embed\/|\/live\/)([\w-]{11})/) || (/^[\w-]{11}$/.test(s) && /[0-9_-]/.test(s) ? [0, s] : null);
+    return m ? m[1] : '';
+  }
+  async function embeddable(vid) {
+    try { await getJSON('https://www.youtube.com/oembed?format=json&url=' + enc('https://www.youtube.com/watch?v=' + vid), 5000); return true; }
+    catch (e) { return !(e.status === 401 || e.status === 403 || e.status === 404); }
+  }
+  async function fromLink(vid) {
+    try {
+      const d = await getJSON('https://www.youtube.com/oembed?format=json&url=' + enc('https://www.youtube.com/watch?v=' + vid), 6000);
+      return [{ vid, title: d.title || 'YouTube video', artist: d.author_name || '' }];
+    } catch (e) {
+      if (e.status === 401 || e.status === 403) throw new Error('That video does not allow embedding — pick another version.');
+      if (e.status === 404) throw new Error('Video not found.');
+      return [{ vid, title: 'YouTube video ' + vid, artist: '' }];
+    }
+  }
+  async function remote(q) {
+    const key = store.get('dmz:ytkey', '');
+    if (key) {
+      const d = await getJSON(`https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&videoEmbeddable=true&maxResults=20&q=${enc(q)}&key=${enc(key)}`);
+      return (d.items || []).filter(i => i.id && i.id.videoId).map(i => ({ vid: i.id.videoId, title: decode(i.snippet.title), artist: decode(i.snippet.channelTitle) }));
+    }
+    const extra = String(store.get('dmz:inst', '') || '').split(/\s+/).filter(u => /^https?:\/\//.test(u));
+    const inv = [...extra, ...INV].map(b => getJSON(b.replace(/\/$/, '') + '/api/v1/search?q=' + enc(q) + '&type=video')
+      .then(d => (d || []).filter(v => v.videoId).map(v => ({ vid: v.videoId, title: v.title, artist: v.author, dur: v.lengthSeconds }))));
+    const pip = PIP.map(b => getJSON(b + '/search?q=' + enc(q) + '&filter=videos')
+      .then(d => ((d && d.items) || []).map(v => ({ vid: ((v.url || '').split('v=')[1] || '').slice(0, 11), title: v.title, artist: v.uploaderName, dur: v.duration })).filter(v => v.vid.length === 11)));
+    return firstNonEmpty([...inv, ...pip]);
+  }
+  async function find(query, mod) {
+    query = plain(query, 120); if (!query) return [];
+    const id = parseId(query); if (id) return fromLink(id);
+    let q = /karaoke|instrumental|minus one/i.test(query) ? query : query + ' karaoke';
+    if (mod) q += ' ' + mod;
+    const hit = cache.get(q); if (hit && now() - hit.t < 300000) return hit.items;
+    let items = await remote(q);
+    const keyRe = mod === 'lower key' ? /lower key|low key|key lowered|transposed down/i : mod === 'higher key' ? /higher key|high key|key raised|transposed up/i : null;
+    const score = v => (/karaoke|instrumental|minus one/i.test(v.title) ? 1 : 0) + (keyRe && keyRe.test(v.title) ? 2 : 0);
+    const seen = new Set();
+    items = items.filter(v => v.vid && !seen.has(v.vid) && seen.add(v.vid)).sort((a, b) => score(b) - score(a)).slice(0, 24)
+      .map(v => ({ ...v, title: plain(v.title, 120), artist: plain(v.artist, 60) }));
+    cache.set(q, { t: now(), items });
+    return items;
+  }
+  return { find, embeddable, parseId };
+})();
+
+/* Reusable song picker. onAdd(song) -> Promise<{ok,msg}> */
+function mountPicker(root, onAdd, label) {
+  root.innerHTML = `
+    <form class="pkForm" autocomplete="off"><input type="search" class="pkQ" placeholder="Search a song or paste a YouTube link" enterkeyhint="search" aria-label="Search songs"><button type="submit" style="flex:0 0 auto">Search</button></form>
+    <div class="chips"><button type="button" data-m="lower key">♭ Lower key</button><button type="button" data-m="higher key">♯ Higher key</button><button type="button" data-v="fav">⭐ Favourites</button><button type="button" data-v="recent">🕘 Recent</button></div>
+    <div class="pk-status" aria-live="polite"></div><div class="list pkList"></div>
+    <details><summary>Add a custom song (lyrics-only or your own link)</summary>
+      <label>Title</label><input class="cuT" maxlength="100"><label>Artist (optional)</label><input class="cuA" maxlength="60">
+      <label>YouTube link (optional)</label><input class="cuL" inputmode="url"><label>Lyrics (optional — shown as auto-scrolling text if there is no video)</label><textarea class="cuY" maxlength="6000"></textarea>
+      <button type="button" class="cuAdd" style="margin-top:.7em;width:100%">Add custom song</button></details>
+    <details><summary>Search settings</summary>
+      <p class="hint">Search uses public Invidious/Piped servers, which can be slow or offline. For reliable results paste a free YouTube Data API key (stored only on this device). Pasting a YouTube link always works.</p>
+      <label>YouTube Data API key (optional)</label><input class="stK" autocomplete="off" spellcheck="false">
+      <label>Extra Invidious servers (one URL per line, optional)</label><textarea class="stI" style="min-height:4em" spellcheck="false"></textarea>
+      <button type="button" class="stSave alt" style="margin-top:.6em">Save settings</button></details>`;
+  const q = s => root.querySelector(s);
+  const inp = q('.pkQ'), statusEl = q('.pk-status'), list = q('.pkList');
+  let items = [], mod = '', token = 0;
+  const lbl = () => (label && label() === 'play') ? '▶ Play' : '＋ Queue';   // Play only when idle, Queue only while a song is playing
+  const favs = () => store.get('dmz:fav', []), recent = () => store.get('dmz:recent', []);
+  q('.stK').value = store.get('dmz:ytkey', ''); q('.stI').value = store.get('dmz:inst', '');
+  const thumb = v => 'https://i.ytimg.com/vi/' + v + '/mqdefault.jpg';
+
+  function draw() {
+    const f = new Set(favs().map(x => x.vid));
+    list.innerHTML = items.map((v, i) => `<div class="song"><img loading="lazy" decoding="async" alt="" src="${thumb(esc(v.vid))}"><div class="t"><b>${esc(v.title)}</b><small>${esc(v.artist)}${v.dur ? ' · ' + fmt(+v.dur) : ''}</small></div><div class="acts"><button data-i="${i}" class="sm addBtn">${lbl()}</button><button data-f="${i}" class="sm alt" aria-label="Favourite">${f.has(v.vid) ? '★' : '☆'}</button></div></div>`).join('');
+  }
+  const show = (arr, msg) => { items = arr; statusEl.textContent = msg || ''; draw(); };
+  async function run() {
+    const val = inp.value.trim(); if (!val) return;
+    const my = ++token; statusEl.textContent = 'Searching…'; list.innerHTML = '';
+    try {
+      const r = await Search.find(val, mod); if (my !== token) return;
+      show(r, r.length ? 'Tap a song to add it' : 'No results. Try another search, paste a YouTube link, or add a custom song below.');
+    } catch (e) { if (my === token) show([], '⚠ ' + (e.message && e.message !== 'http' ? e.message : 'Search failed — servers may be busy. Paste a YouTube link or add an API key under Search settings.')); }
+  }
+  q('.pkForm').onsubmit = e => { e.preventDefault(); inp.blur(); run(); };
+  inp.addEventListener('input', debounce(() => { if (inp.value.trim().length >= 4 && !Search.parseId(inp.value)) run(); }, 800));
+  root.querySelector('.chips').onclick = e => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.v) { show(b.dataset.v === 'fav' ? favs() : recent(), (b.dataset.v === 'fav' ? 'Your favourites' : 'Recently added') + ' (this device)'); return; }
+    mod = mod === b.dataset.m ? '' : b.dataset.m; qsa('[data-m]', root).forEach(x => x.classList.toggle('on', x.dataset.m === mod)); if (inp.value.trim()) run();
+  };
+  list.onclick = async e => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.f != null) {
+      const v = items[+b.dataset.f]; let f = favs(); f = f.some(x => x.vid === v.vid) ? f.filter(x => x.vid !== v.vid) : [{ vid: v.vid, title: v.title, artist: v.artist }, ...f].slice(0, 50);
+      store.set('dmz:fav', f); draw(); return;
+    }
+    if (b.dataset.i == null) return;
+    const v = items[+b.dataset.i]; b.disabled = true; b.textContent = '…';
+    if (!(await Search.embeddable(v.vid))) { b.disabled = false; b.textContent = lbl(); statusEl.textContent = '⚠ That video cannot be embedded — pick another version.'; return; }
+    const r = await onAdd({ vid: v.vid, title: v.title, artist: v.artist });
+    statusEl.textContent = (r.ok ? '✓ ' : '⚠ ') + r.msg;
+    if (r.ok) { store.set('dmz:recent', [{ vid: v.vid, title: v.title, artist: v.artist }, ...recent().filter(x => x.vid !== v.vid)].slice(0, 30)); b.textContent = 'Queued ✓'; setTimeout(() => { b.disabled = false; b.textContent = lbl(); }, 2500); }
+    else { b.disabled = false; b.textContent = lbl(); }
+  };
+  q('.cuAdd').onclick = async () => {
+    const title = plain(q('.cuT').value, 100), lyrics = String(q('.cuY').value || '').slice(0, 6000).trim();
+    const vid = Search.parseId(q('.cuL').value);
+    if (!title) { statusEl.textContent = '⚠ Enter a title'; return; }
+    if (!vid && !lyrics) { statusEl.textContent = '⚠ Add a YouTube link or lyrics'; return; }
+    const r = await onAdd({ vid, title, artist: plain(q('.cuA').value, 60), lyrics });
+    statusEl.textContent = (r.ok ? '✓ ' : '⚠ ') + r.msg;
+    if (r.ok) ['.cuT', '.cuA', '.cuL', '.cuY'].forEach(s => q(s).value = '');
+  };
+  q('.stSave').onclick = () => { store.set('dmz:ytkey', q('.stK').value.trim()); store.set('dmz:inst', q('.stI').value.trim()); statusEl.textContent = '✓ Search settings saved'; };
+  const rec = recent(); if (favs().length || rec.length) show([...favs(), ...rec].filter((v, i, a) => a.findIndex(x => x.vid === v.vid) === i).slice(0, 8), '⭐ Favourites & recent — tap a song to add it');
+  return { focus: () => inp.focus(), refresh: () => qsa('.addBtn', root).forEach(b => { if (!b.disabled) b.textContent = lbl(); }) };
+}
+
+/* ---------- 4. host engine (runs on the TV; authoritative state) ---------- */
+const Host = (() => {
+  const DEF = { comments: true, selfies: true, approve: false, vote: true, voteSecs: 15, autoplay: true };
+  const MAX_Q = 40, MAX_PER = 3;
+  const ui = { render() {}, event() {}, status() {} };
+  const s = { queue: [], now: null, phase: 'lobby', paused: false, vote: null, last: null, history: [], comments: [], settings: { ...DEF }, muted: [], overlay: null, vol: 100, hype: 0 };
+  const guests = new Map(), gallery = [];
+  const hostWho = { uid: 'host', name: 'Host', admin: true };
+  let room = '', pin = '', net = null, started = false, seq = 0, qseq = 0, cseq = 0, sseq = 0, status = 'connecting', bad = [], vt = 0, st = 0, bT = 0, lastOnline = -1;
+
+  const online = g => now() - g.seen < 36000;
+  const onlineCount = () => { let n = 0; for (const g of guests.values()) if (online(g)) n++; return n; };
+  const voters = perf => [...guests.values()].filter(g => online(g) && g.uid !== perf.uid);
+
+  function board() {
+    const m = new Map();
+    for (const h of s.history) {
+      if (h.score == null) continue;
+      const k = h.uid && h.uid !== 'host' ? h.uid : 'n:' + String(h.singer).toLowerCase();
+      let r = m.get(k); if (!r) m.set(k, r = { name: h.singer, total: 0, songs: 0, best: 0, bestTitle: '' });
+      r.total += h.score; r.songs++; r.name = h.singer;
+      if (h.score > r.best) { r.best = h.score; r.bestTitle = h.title; }
+    }
+    return [...m.values()].sort((a, b) => b.total - a.total || b.best - a.best);
+  }
+  const qpub = q => ({ qid: q.qid, vid: q.vid, title: q.title, artist: q.artist, by: q.by, uid: q.uid, lyr: !!q.lyrics });
+  function base() {
+    return {
+      t: 'state', v: seq, room, phase: s.phase, paused: s.paused, queue: s.queue.map(qpub),
+      now: s.now ? { ...qpub(s.now), startedAt: s.now.startedAt } : null,
+      vote: s.vote ? { qid: s.vote.qid, uid: s.vote.uid, singer: s.vote.singer, title: s.vote.title, endsAt: s.vote.endsAt, secs: s.vote.secs, count: Object.keys(s.vote.votes).length } : null,
+      last: s.last, board: board().slice(0, 20), history: s.history.slice(-15).reverse(), settings: s.settings, vol: s.vol, guests: onlineCount(), overlay: s.overlay
+    };
+  }
+  function extra() {
+    return {
+      comments: s.comments.slice(-25).reverse(),
+      selfies: gallery.slice(-30).reverse().map(x => ({ sid: x.sid, name: x.name, caption: x.caption, ok: x.ok })),
+      guestList: [...guests.values()].sort((a, b) => online(b) - online(a)).slice(0, 40).map(g => ({ uid: g.uid, name: g.name, online: online(g), muted: s.muted.includes(g.uid) }))
+    };
+  }
+  const snapFor = (g, b, ex) => ({ ...(b || base()), ...(g.admin ? (ex || extra()) : {}), you: { admin: g.admin, vote: s.vote ? (s.vote.votes[g.uid] || 0) : 0 } });
+  function broadcast() {
+    if (!net) return; const b = base(); let ex = null;
+    net.each((uid, send) => { const g = guests.get(uid); if (g) send(snapFor(g, b, g.admin ? (ex || (ex = extra())) : null)); });
+  }
+  function changed() {
+    seq++; ui.render();
+    if (!bT) bT = setTimeout(() => { bT = 0; broadcast(); }, 120);
+    save();
+  }
+  const save = debounce(() => {
+    const q = (s.phase === 'playing' && s.now) ? [(({ startedAt, ...r }) => r)(s.now), ...s.queue] : s.queue;
+    store.set('dmz:room:' + room, { pin, queue: q, history: s.history.slice(-200), settings: s.settings, muted: s.muted, bad, ts: now() });
+    store.set('dmz:lastRoom', { room, ts: now() });
+  }, 600);
+
+  function touch(m) {
+    let g = guests.get(m.uid);
+    if (!g) guests.set(m.uid, g = { uid: m.uid, name: 'Guest', seen: 0, admin: false, lim: {} });
+    if (m.name) { const n = clean(m.name, 20); if (n) g.name = n; }
+    g.seen = now(); return g;
+  }
+
+  /* ----- queue ----- */
+  function addSong(sg, who) {
+    if (!sg || typeof sg !== 'object') return { ok: false, msg: 'Bad song' };
+    const title = plain(sg.title, 120), artist = plain(sg.artist, 60), lyrics = String(sg.lyrics || '').replace(/\r/g, '').slice(0, 6000).trim();
+    const vid = /^[\w-]{11}$/.test(sg.vid || '') ? sg.vid : '';
+    if (!title) return { ok: false, msg: 'Missing title' };
+    if (!vid && !lyrics) return { ok: false, msg: 'Add a YouTube link or lyrics' };
+    if (vid && bad.includes(vid)) return { ok: false, msg: "That video can't be played on the TV — pick another version" };
+    if (s.queue.length >= MAX_Q) return { ok: false, msg: 'The queue is full' };
+    if (!who.admin && s.queue.filter(q => q.uid === who.uid).length >= MAX_PER) return { ok: false, msg: `You already have ${MAX_PER} songs queued — wait for one to play` };
+    if (vid && s.queue.some(q => q.vid === vid && q.uid === who.uid)) return { ok: false, msg: 'You already queued that one' };
+    s.queue.push({ qid: 'q' + (++qseq) + now().toString(36), vid, title, artist, lyrics, uid: who.uid, by: who.name, ts: now() });
+    changed(); maybeStart();
+    return { ok: true, msg: 'Queued: ' + title };
+  }
+  function removeSong(qid, g) {
+    const i = s.queue.findIndex(q => q.qid === qid);
+    if (i < 0) return { ok: false, msg: 'Song not in the queue' };
+    if (!g.admin && s.queue[i].uid !== g.uid) return { ok: false, msg: 'You can only remove your own songs' };
+    s.queue.splice(i, 1); changed(); return { ok: true, msg: 'Removed' };
+  }
+  function move(qid, dir, g, any) {
+    const i = s.queue.findIndex(q => q.qid === qid); if (i < 0) return { ok: false, msg: 'Song not in the queue' };
+    if (!any && s.queue[i].uid !== g.uid) return { ok: false, msg: 'Not your song' };
+    let j = i + dir;
+    if (!any) while (j >= 0 && j < s.queue.length && s.queue[j].uid !== g.uid) j += dir;
+    if (j < 0 || j >= s.queue.length) return { ok: false, msg: 'Already there' };
+    [s.queue[i], s.queue[j]] = [s.queue[j], s.queue[i]]; changed(); return { ok: true, msg: 'Moved' };
+  }
+
+  /* ----- performance lifecycle ----- */
+  function clearTimers() { clearTimeout(vt); clearTimeout(st); }
+  function maybeStart() {
+    if (!started || !s.settings.autoplay) return;
+    if (s.phase !== 'lobby' || s.now || !s.queue.length || s.overlay) return;
+    setTimeout(() => { if (s.phase === 'lobby' && !s.now && s.queue.length && !s.overlay) startNext(); }, 700);
+  }
+  function startNext() {
+    clearTimers(); const it = s.queue.shift();
+    if (!it) { s.now = null; s.phase = 'lobby'; s.paused = false; Player.stop(); changed(); return; }
+    s.now = { ...it, startedAt: now() }; s.phase = 'playing'; s.paused = false; s.hype = 0; s.vote = null; s.overlay = null;
+    ui.event('start', s.now); Player.play(s.now); changed();
+  }
+  function songEnded(item) { if (s.now && s.now.qid === item.qid && s.phase === 'playing') finish(false); }
+  function finish(skip) {
+    if (!s.now) return; const perf = s.now; Player.stop();
+    if (skip) { s.now = null; s.phase = 'lobby'; s.paused = false; changed(); maybeStart(); return; }
+    if (s.settings.vote && voters(perf).length) openVote(perf); else { s.vote = null; closeVote(); }
+  }
+  function openVote(perf) {
+    const secs = clamp(+s.settings.voteSecs || 15, 8, 45);
+    s.phase = 'voting'; s.vote = { qid: perf.qid, uid: perf.uid, singer: perf.by, title: perf.title, endsAt: now() + secs * 1000, secs, votes: {} };
+    clearTimeout(vt); vt = setTimeout(closeVote, secs * 1000); changed();
+  }
+  function castVote(g, n) {
+    const v = s.vote; if (!v || s.phase !== 'voting') return { ok: false, msg: 'Voting is not open' };
+    if (g.uid === v.uid) return { ok: false, msg: "You can't vote for your own song" };
+    if (v.votes[g.uid]) return { ok: false, msg: 'You already voted' };
+    v.votes[g.uid] = clamp(Math.round(+n) || 0, 1, 10);
+    if (Object.keys(v.votes).length >= voters(s.now || { uid: v.uid }).length) { clearTimeout(vt); vt = setTimeout(closeVote, 900); }
+    changed(); return { ok: true, msg: 'Vote counted ✓' };
+  }
+  function closeVote() {
+    clearTimeout(vt); const perf = s.now; if (!perf) return;
+    const vals = s.vote ? Object.values(s.vote.votes) : [], n = vals.length, avg = n ? vals.reduce((a, b) => a + b, 0) / n : 0;
+    const mins = Math.max(1, (now() - perf.startedAt) / 60000);
+    const res = { qid: perf.qid, uid: perf.uid, singer: perf.by, title: perf.title, vid: perf.vid, artist: perf.artist, score: n ? Math.round(avg * 10) : null, votes: n, avg: +avg.toFixed(1), hype: Math.min(100, Math.round(s.hype / (mins * 10) * 100)), ts: now() };
+    s.history.push(res); if (s.history.length > 200) s.history.shift();
+    s.last = res; s.vote = null; s.now = null; s.phase = 'score'; s.paused = false;
+    clearTimeout(st); st = setTimeout(afterScore, 8000); ui.event('score', res); changed();
+  }
+  function afterScore() { clearTimeout(st); if (s.phase !== 'score') return; s.phase = 'lobby'; changed(); maybeStart(); }
+  function next() {
+    if (s.phase === 'playing') finish(true);
+    else if (s.phase === 'voting') closeVote();
+    else if (s.phase === 'score') afterScore();
+    else if (s.queue.length) startNext();
+  }
+  function playerError(code, item) {
+    if (item.vid && !bad.includes(item.vid)) bad.push(item.vid);
+    ui.event('toast', `⚠ Can't play "${item.title}" here — skipping`);
+    if (s.now && s.now.qid === item.qid) { Player.stop(); s.now = null; s.phase = 'lobby'; changed(); maybeStart(); }
+  }
+
+  /* ----- guest messages ----- */
+  function celebration(t) {
+    t = t.toLowerCase();
+    if (/happy birthday|maligayang kaarawan|birthday/.test(t)) return ['🎂🎉', '🎂 Happy Birthday!'];
+    if (/anniversary|anibersaryo/.test(t)) return ['💖🥂', '💖 Happy Anniversary!'];
+    if (/wedding|kasal|just married|newlywed/.test(t)) return ['💍💐', '💍 Congratulations!'];
+    if (/congrat|graduat|promotion|new job|baby shower/.test(t)) return ['🎆🏆', '🎉 Congratulations!'];
+    return null;
+  }
+  function onMsg(m, reply) {
+    const g = touch(m);
+    const ack = (ok, msg) => { if (m.rid) reply({ t: 'ack', rid: m.rid, ok, msg }); };
+    const lim = (k, ms) => { const t = now(); if (t - (g.lim[k] || 0) < ms) return false; g.lim[k] = t; return true; };
+    const muted = () => s.muted.includes(g.uid);
+    switch (m.t) {
+      case 'hello': if (m.pin && String(m.pin) === pin) g.admin = true; reply(snapFor(g)); changed(); break;
+      case 'ping': if (m.v !== seq) reply(snapFor(g)); break;
+      case 'unlock':
+        if (String(m.pin) === pin) { g.admin = true; ack(true, 'Host controls unlocked'); reply(snapFor(g)); } else ack(false, 'Wrong PIN');
+        break;
+      case 'name': changed(); ack(true, 'Name saved'); break;
+      case 'add': if (!lim('add', 1000)) return ack(false, 'Slow down a little'); { const r = addSong(m.song, g); ack(r.ok, r.msg); } break;
+      case 'remove': { const r = removeSong(m.qid, g); ack(r.ok, r.msg); } break;
+      case 'moveMine': { const r = move(m.qid, m.dir < 0 ? -1 : 1, g, false); ack(r.ok, r.msg); } break;
+      case 'vote': { const r = castVote(g, m.n); ack(r.ok, r.msg); } break;
+      case 'react':
+        if (muted() || !lim('react', 600) || !EMOJI_RE.test(String(m.e))) return;
+        if (s.phase === 'playing') s.hype++;
+        ui.event('react', { e: String(m.e), name: g.name }); break;
+      case 'comment': {
+        if (muted()) return ack(false, 'The host muted you');
+        if (!s.settings.comments) return ack(false, 'Comments are turned off');
+        if (!lim('comment', 4000)) return ack(false, 'Wait a few seconds between comments');
+        const text = clean(m.text, 80); if (!text) return ack(false, 'Empty comment');
+        const c = { cid: 'c' + (++cseq), uid: g.uid, name: g.name, text, ts: now() };
+        s.comments.push(c); if (s.comments.length > 40) s.comments.shift();
+        if (s.phase === 'playing') s.hype++;
+        ui.event('comment', c); const cel = celebration(text); if (cel) ui.event('celebrate', cel);
+        ack(true, 'Sent to the TV'); changed(); break;
+      }
+      case 'selfie': {
+        if (muted()) return ack(false, 'The host muted you');
+        if (!s.settings.selfies) return ack(false, 'Selfies are turned off');
+        const img = String(m.img || '');
+        if (!img.startsWith('data:image/jpeg;base64,') || img.length > 180000 || !/^[A-Za-z0-9+/=]+$/.test(img.slice(23))) return ack(false, 'Unsupported image');
+        if (!lim('selfie', 15000)) return ack(false, 'Wait a few seconds between selfies');
+        const e = { sid: 's' + (++sseq) + now().toString(36), uid: g.uid, name: g.name, caption: clean(m.caption, 60), ts: now(), img, ok: !s.settings.approve };
+        gallery.push(e); if (gallery.length > 30) gallery.shift();
+        if (e.ok) ui.event('selfie', e); ui.event('gallery');
+        ack(true, e.ok ? 'Selfie sent to the TV!' : 'Selfie sent — waiting for the host to approve'); changed(); break;
+      }
+      case 'ctl': if (!g.admin) return ack(false, 'Enter the host PIN first'); exec(m.cmd, m.arg, g); ack(true, 'OK'); break;
+    }
+  }
+
+  /* ----- commands (TV menu + unlocked phones) ----- */
+  function exec(cmd, a, g) {
+    g = g || hostWho;
+    switch (cmd) {
+      case 'pause': if (s.phase !== 'playing') break; s.paused = !s.paused; Player.pause(s.paused); changed(); break;
+      case 'restart': if (s.phase === 'playing') { Player.restart(); s.paused = false; s.now.startedAt = now(); changed(); } break;
+      case 'finish': if (s.phase === 'playing') finish(false); else if (s.phase === 'voting') closeVote(); break;
+      case 'skip': next(); break;
+      case 'vol': s.vol = clamp(s.vol + (+a || 0), 0, 100); Player.volume(s.vol); store.set('dmz:vol', s.vol); changed(); break;
+      case 'qremove': removeSong(a, hostWho); break;
+      case 'qtop': { const i = s.queue.findIndex(q => q.qid === a); if (i > 0) { s.queue.unshift(...s.queue.splice(i, 1)); changed(); } } break;
+      case 'qup': move(a, -1, g, true); break;
+      case 'qdown': move(a, 1, g, true); break;
+      case 'qclear': s.queue = []; changed(); break;
+      case 'cclear': s.comments = []; ui.event('clearFeed'); changed(); break;
+      case 'cdel': s.comments = s.comments.filter(c => c.cid !== a); ui.event('clearFeed', a); changed(); break;
+      case 'sclear': gallery.length = 0; ui.event('gallery'); changed(); break;
+      case 'sdel': { const i = gallery.findIndex(x => x.sid === a); if (i >= 0) gallery.splice(i, 1); ui.event('gallery'); changed(); } break;
+      case 'sok': { const e = gallery.find(x => x.sid === a); if (e && !e.ok) { e.ok = true; ui.event('selfie', e); ui.event('gallery'); changed(); } } break;
+      case 'mute': { const u = String(a); s.muted = s.muted.includes(u) ? s.muted.filter(x => x !== u) : [...s.muted, u]; changed(); } break;
+      case 'set': {
+        if (!a || !(a.k in DEF)) break;
+        s.settings[a.k] = a.k === 'voteSecs' ? clamp(+a.v || 15, 8, 45) : !!a.v;
+        changed(); if (a.k === 'autoplay') maybeStart(); break;
+      }
+      case 'gallery': s.overlay = s.overlay === 'gallery' ? null : 'gallery'; changed(); break;
+      case 'finale':
+        clearTimers(); Player.stop(); s.now = null; s.vote = null; s.phase = 'lobby'; s.paused = false; s.overlay = 'results'; ui.event('finale'); changed(); break;
+      case 'overlayClose': s.overlay = null; changed(); maybeStart(); break;
+      case 'resetScores': s.history = []; s.last = null; changed(); break;
+      case 'startNow': if (s.phase === 'lobby' && s.queue.length) { s.overlay = null; startNext(); } break;
+      case 'newRoom': resetRoom(); break;
+    }
+  }
+
+  /* ----- helpers used by the UI ----- */
+  const idle = () => s.phase === 'lobby' && !s.now && !s.queue.length;
+  function recommended() {          // favourites, then tonight's best-scored songs, then recent adds (this device)
+    const seen = new Set(), out = [];
+    const add = x => { if (x && x.vid && !seen.has(x.vid) && !bad.includes(x.vid)) { seen.add(x.vid); out.push({ vid: x.vid, title: x.title, artist: x.artist || '' }); } };
+    store.get('dmz:fav', []).forEach(add);
+    s.history.filter(h => h.score != null && h.vid).sort((a, b) => b.score - a.score).forEach(add);
+    store.get('dmz:recent', []).forEach(add);
+    return out.filter(x => !s.queue.some(q => q.vid === x.vid)).slice(0, 12);
+  }
+
+  /* ----- room lifecycle ----- */
+  function startNet() {
+    if (net) net.close();
+    net = createHostNet(room, { msg: onMsg, status: st2 => { status = st2; if (st2 === 'idtaken') { toastLater(); resetRoom(); return; } ui.status(st2); } });
+  }
+  const toastLater = () => ui.event('toast', 'Room code was taken — created a new one');
+  function resetRoom() {
+    clearTimers(); Player.stop(); store.del('dmz:room:' + room);
+    room = rid(6); pin = String(1000 + Math.floor(Math.random() * 9000));
+    Object.assign(s, { queue: [], now: null, phase: 'lobby', paused: false, vote: null, last: null, history: [], comments: [], overlay: null, hype: 0 });
+    s.settings = { ...DEF }; s.muted = []; gallery.length = 0; guests.clear(); bad = [];
+    store.set('dmz:lastRoom', { room, ts: now() });
+    startNet(); ui.event('room'); ui.event('gallery'); ui.event('clearFeed'); changed();
+  }
+  function init() {
+    const last = store.get('dmz:lastRoom', null);
+    room = last && last.room && now() - last.ts < 12 * 3600e3 ? last.room : rid(6);
+    const sv = store.get('dmz:room:' + room, null);
+    pin = (sv && sv.pin) || String(1000 + Math.floor(Math.random() * 9000));
+    if (sv) { s.queue = sv.queue || []; s.history = sv.history || []; Object.assign(s.settings, sv.settings || {}); s.muted = sv.muted || []; bad = sv.bad || []; }
+    s.vol = clamp(+store.get('dmz:vol', 100), 0, 100);
+    store.set('dmz:lastRoom', { room, ts: now() });
+    startNet();
+    setInterval(() => {
+      for (const [uid, g] of guests) if (now() - g.seen > 60000 && net) net.drop(uid);
+      const c = onlineCount(); if (c !== lastOnline) { lastOnline = c; changed(); }
+    }, 10000);
+  }
+  function start() { started = true; maybeStart(); }
+
+  return {
+    s, gallery, ui, init, start, exec, addSong, songEnded, playerError, board, onlineCount, hostWho, voters, idle, recommended,
+    room: () => room, pin: () => pin, status: () => status, guestList: () => extra().guestList
+  };
+})();
+
+/* ---------- 5. player (YouTube IFrame API + auto-scrolling lyrics) ---------- */
+const Player = (() => {
+  let yt = null, ready = false, cur = null, apiWait = [], lyrT0 = 0, lyrPausedTotal = 0, pauseAt = 0, loadT = 0;
+  const stage = $('stage'), lyr = $('lyricsText');
+  const ev = (t, d) => Host.ui.event(t, d);
+  function api() {
+    if (window.YT && YT.Player) return Promise.resolve();
+    return new Promise((ok, no) => {
+      apiWait.push([ok, no]); if (apiWait.length > 1) return;
+      window.onYouTubeIframeAPIReady = () => apiWait.splice(0).forEach(([o]) => o());
+      const sc = document.createElement('script'); sc.src = 'https://www.youtube.com/iframe_api';
+      sc.onerror = () => apiWait.splice(0).forEach(([, n]) => n(new Error('blocked')));
+      document.body.appendChild(sc);
+    });
+  }
+  function stopLyrics() { lyr.style.animation = 'none'; lyr.onanimationend = null; }
+  function startLyrics(item) {
+    stopLyrics(); const box = $('lyrics');
+    lyr.innerHTML = item.lyrics.split('\n').map(l => l.trim() ? `<p>${esc(l)}</p>` : '<p class="gap"></p>').join('');
+    lyr.style.paddingTop = box.clientHeight + 'px'; void lyr.offsetHeight;
+    const lines = item.lyrics.split('\n').filter(x => x.trim()).length, dur = clamp(lines * 3.4, 40, 420);
+    lyr.style.setProperty('--dist', (-lyr.scrollHeight) + 'px'); lyr.style.setProperty('--dur', dur + 's');
+    lyr.style.animation = 'lyr var(--dur) linear forwards'; lyr.style.animationPlayState = 'running';
+    lyr.onanimationend = () => Host.songEnded(item);
+    lyrT0 = now(); lyrPausedTotal = 0; pauseAt = 0; lyr._dur = dur;
+  }
+  async function play(item) {
+    cur = item; stopLyrics(); clearTimeout(loadT);
+    ev('loading', item); loadT = setTimeout(() => { if (cur === item) ev('loadSlow'); }, 8000);
+    if (!item.vid) { stage.dataset.mode = 'lyrics'; startLyrics(item); ev('playing'); return; }
+    stage.dataset.mode = 'video';
+    try { await api(); } catch (e) { ev('toast', '⚠ Could not load YouTube — check the TV internet connection'); return; }
+    if (cur !== item) return;
+    if (!yt) {
+      const pv = { autoplay: 1, controls: 0, disablekb: 1, fs: 0, rel: 0, modestbranding: 1, playsinline: 1, iv_load_policy: 3 };
+      if (/^https?:$/.test(location.protocol)) pv.origin = location.origin;
+      yt = new YT.Player('yt', {
+        width: '100%', height: '100%', playerVars: pv,
+        events: {
+          onReady() { ready = true; yt.setVolume(Host.s.vol); if (cur && cur.vid) yt.loadVideoById(cur.vid); },
+          onStateChange(e) { if (e.data === 1) { clearTimeout(loadT); ev('playing'); } else if (e.data === 0 && cur) Host.songEnded(cur); },
+          onError(e) { if (cur) Host.playerError(e.data, cur); },
+          onAutoplayBlocked() { ev('loadSlow'); }
+        }
+      });
+    } else if (ready) { yt.loadVideoById(item.vid); yt.setVolume(Host.s.vol); }
+  }
+  const call = f => { try { if (ready) f(); } catch (e) {} };
+  return {
+    play,
+    stop() { clearTimeout(loadT); cur = null; stopLyrics(); call(() => yt.stopVideo()); },
+    pause(p) {
+      if (cur && !cur.vid) { lyr.style.animationPlayState = p ? 'paused' : 'running'; if (p) pauseAt = now(); else if (pauseAt) { lyrPausedTotal += now() - pauseAt; pauseAt = 0; } }
+      else call(() => p ? yt.pauseVideo() : yt.playVideo());
+    },
+    restart() { if (!cur) return; if (!cur.vid) startLyrics(cur); else call(() => { yt.seekTo(0, true); yt.playVideo(); }); },
+    resume() { call(() => yt.playVideo()); },
+    volume(v) { call(() => yt.setVolume(v)); },
+    progress() {
+      if (!cur) return null;
+      if (!cur.vid) return { t: ((pauseAt || now()) - lyrT0 - lyrPausedTotal) / 1000, d: lyr._dur || 0 };
+      if (!ready) return null;
+      try { return { t: yt.getCurrentTime(), d: yt.getDuration() }; } catch (e) { return null; }
+    }
+  };
+})();
+
+/* ---------- 6. TV UI ---------- */
+const ACT = {};   // data-act handlers (shared by TV and phone)
+
+const TV = (() => {
+  const S = Host.s, sig = {};
+  const upd = (k, v, fn) => { if (sig[k] === v) return false; sig[k] = v; fn(); return true; };
+  let raf = 0, hudT = 0, netSt = 'connecting', lastCel = 0, floats = 0, active = false, picker = null, recItems = [], qrTok = 0, slot = 0;
+  const MEDAL = ['🥇', '🥈', '🥉'];
+  const grade = sc => sc == null ? ['–', 'No votes this time 🤷'] : sc >= 90 ? ['S', 'Hall of Fame 🏆'] : sc >= 80 ? ['A', 'Crowd Favourite 🔥'] : sc >= 65 ? ['B', 'Solid Set 🎤'] : sc >= 50 ? ['C', 'Brave Attempt 💅'] : ['D', 'Encore Plot Twist 🍿'];
+  const NET = {
+    online: ['on', 'Phones can join'], relay: ['on', 'Phones can join (relay)'], connecting: ['wait', 'Connecting…'], reconnecting: ['wait', 'Reconnecting…'],
+    offline: ['off', 'Offline — phones can’t connect'], nopeer: ['off', 'Peer library blocked — same-browser only'], idtaken: ['wait', 'Room code taken']
+  };
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+  const loadImg = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
+
+  /* ----- logo (single source = the <symbol> in the page) ----- */
+  function logoUri() {
+    const svg = $('logoDefs');
+    return 'data:image/svg+xml;charset=utf-8,' + enc('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">' + svg.querySelector('defs').innerHTML + svg.querySelector('symbol').innerHTML + '</svg>');
+  }
+
+  /* ----- QR: logo in the centre, "Scan to Connect" centred and scaled edge to edge ----- */
+  async function composeQr(url, withLogo) {
+    const tmp = document.createElement('div');
+    new QRCode(tmp, { text: url, width: 360, height: 360, colorDark: '#0c1219', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.H });
+    const qc = tmp.querySelector('canvas'); if (!qc) throw new Error('no canvas');
+    try { if (document.fonts && document.fonts.load) await Promise.race([document.fonts.load('700 40px Jost'), sleep(1500)]); } catch (e) {}
+    const pad = 28, W = 360 + pad * 2, band = 84, H = W + band;
+    const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
+    x.fillStyle = '#fff'; x.fillRect(0, 0, W, H); x.drawImage(qc, pad, pad, 360, 360);
+    if (withLogo) {
+      const lg = await loadImg(logoUri()), cx = W / 2, cy = pad + 180;
+      x.fillStyle = '#fff'; x.beginPath(); x.arc(cx, cy, 46, 0, Math.PI * 2); x.fill();
+      x.save(); x.beginPath(); x.arc(cx, cy, 40, 0, Math.PI * 2); x.clip(); x.drawImage(lg, cx - 40, cy - 40, 80, 80); x.restore();
+    }
+    const txt = 'Scan to Connect', face = px => '700 ' + px + 'px Jost,system-ui,sans-serif';
+    let fs = 60; x.font = face(fs); fs = Math.min(Math.floor(fs * (W - 20) / x.measureText(txt).width), band - 14); x.font = face(fs);
+    x.fillStyle = '#0c1219'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(txt, W / 2, W + band / 2 - 4);
+    return c.toDataURL('image/png');
+  }
+  async function makeQr(url) {
+    try { return await composeQr(url, true); } catch (e) { try { return await composeQr(url, false); } catch (e2) { return null; } }
+  }
+  async function renderQr() {
+    const room = Host.room(), url = joinUrl(room), tok = ++qrTok;
+    $('lobbyCode').textContent = $('sideCode').textContent = $('gateCode').textContent = room;
+    $('menuPin').textContent = Host.pin();
+    $('lobbyUrl').textContent = $('sideUrl').textContent = url ? url.replace(/^https?:\/\//, '') : '';
+    const w = $('lobbyWarn'); w.hidden = !!url;
+    if (!url) w.textContent = 'This page is opened from a file, so phones can’t reach it. Host the file on a web server (see the README) and enter its address under Menu → Join link.';
+    $('lobbyTitle').textContent = IS_PHONE ? 'Share this room code' : 'Join the party';
+    $('baseIn').value = store.get('dmz:base', '');
+    $('baseHint').textContent = /^https?:$/.test(location.protocol) ? 'Leave empty to use this page’s address.' : 'Example: http://192.168.1.20:8000/dmabidz-karaoke.html (the address phones can open).';
+    let html = '';
+    if (url && !IS_PHONE) {   // the QR code is only ever drawn on a TV / computer host, never on a phone
+      const d = await makeQr(url); if (tok !== qrTok) return;
+      html = d ? `<img alt="Scan to Connect — QR code for room ${esc(room)}" src="${d}">`
+        : `<img alt="QR code for room ${esc(room)}" src="https://api.qrserver.com/v1/create-qr-code/?size=360x360&margin=10&ecc=H&data=${enc(url)}"><div class="scanTxt">Scan to Connect</div>`;
+    }
+    $('lobbyQr').innerHTML = html; $('sideQr').innerHTML = html; sig.lobby = null;
+  }
+
+  /* ----- rendering (coalesced to one per frame, each panel only when its data changed) ----- */
+  const queueRender = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; render(); }); };
+  function render() {
+    if (!active) return;
+    const room = Host.room(), joined = Host.onlineCount();
+    upd('top', room + '|' + joined + '|' + netSt, () => {
+      $('tvRoom').textContent = 'Room ' + room + ' · ' + joined + ' joined';
+      const n = NET[netSt] || NET.connecting; $('tvNet').innerHTML = `<i class="dot ${n[0]}"></i>${n[1]}`;
+    });
+    const st = $('stage'); if (st.dataset.phase !== S.phase) st.dataset.phase = S.phase;
+    $('lobby').hidden = !(S.phase === 'lobby' || S.phase === 'score'); $('vote').hidden = S.phase !== 'voting'; $('score').hidden = S.phase !== 'score';
+    if (S.phase !== 'playing' && !$('loading').hidden) $('loading').hidden = true;
+    upd('idle', String(Host.idle()), () => { if (picker) picker.refresh(); });
+
+    upd('lobby', room + '|' + (S.queue[0] ? S.queue[0].qid : '') + '|' + S.settings.autoplay, () => {
+      const q = S.queue[0];
+      $('lobbyNext').textContent = q ? `Up next: ${q.by} — ${q.title}` + (S.settings.autoplay ? '' : '  (Menu → Play next song)') : 'Add a song from your phone to start the party!';
+    });
+    upd('q', JSON.stringify(S.queue.map(q => [q.qid, q.title, q.by])), () => {
+      const q = S.queue;
+      $('tvQueue').innerHTML = q.length ? q.slice(0, 5).map((x, i) => `<li class="qrow"><span class="n">${i + 1}</span><span class="tx">${esc(x.title)}</span><small>${esc(x.by)}</small></li>`).join('') + (q.length > 5 ? `<li class="muted">+${q.length - 5} more</li>` : '') : '<li class="empty">Nothing queued yet</li>';
+    });
+    const bd = Host.board();
+    upd('board', JSON.stringify(bd.slice(0, 4)), () => {
+      $('tvBoard').innerHTML = bd.length ? bd.slice(0, 4).map((r, i) => `<li class="qrow"><span class="medal">${MEDAL[i] || (i + 1)}</span><span class="tx">${esc(r.name)}</span><small>${r.total} pts</small></li>`).join('') : '<li class="empty">Scores appear after the first song</li>';
+    });
+    const nb = S.now || (S.phase === 'voting' && S.vote ? { by: S.vote.singer, title: S.vote.title } : null);
+    upd('now', S.phase + '|' + (nb ? nb.by + nb.title : '') + '|' + S.paused, () => {
+      $('nbAv').textContent = nb ? String(nb.by || '?').trim().charAt(0).toUpperCase() : '🎤';
+      $('nbTitle').textContent = S.phase === 'score' && S.last ? `${S.last.singer} — ${S.last.title}` : nb ? `${S.paused ? '⏸ ' : ''}${nb.by} — ${nb.title}` : 'Waiting for the first song';
+      if (!nb) { $('nbBar').style.transform = 'scaleX(0)'; $('nbTime').textContent = ''; }
+    });
+    upd('hud', S.paused + '|' + S.phase, () => { $('hPause').textContent = S.paused ? '▶ Play' : '⏸ Pause'; });
+
+    if (S.phase === 'voting' && S.vote) {
+      const v = S.vote;
+      upd('vote', v.qid, () => {
+        $('vSinger').textContent = v.singer; $('vSong').textContent = v.title;
+        $('vote').style.setProperty('--secs', v.secs + 's'); const bar = $('vBar'); bar.style.animation = 'none'; void bar.offsetWidth; bar.style.animation = '';
+      });
+      $('vCount').textContent = Object.keys(v.votes).length;
+    }
+    if (S.phase === 'score' && S.last) upd('score', S.last.qid, renderScore); else if (S.phase !== 'score') sig.score = null;
+    upd('ovl', S.overlay + '|' + S.history.length + '|' + Host.gallery.map(x => x.sid + x.ok).join(), renderOverlay);
+    if ($('hostMenu').classList.contains('on')) renderMenu();
+  }
+
+  /* small score card, top right, never covers the song or the QR; bars fill left -> right */
+  function renderScore() {
+    const r = S.last, g = grade(r.score);
+    $('score').innerHTML = `<div class="top"><div class="num">${r.score == null ? '—' : r.score}<small>/100</small></div><div class="grade">${g[0]}</div></div>
+      <div class="who">${esc(r.singer)}</div><small>${esc(r.title)}</small><small>${g[1]}</small>
+      <div class="bars"><div>Room vote · ${r.votes} vote${r.votes === 1 ? '' : 's'}${r.votes ? ' · avg ' + r.avg : ''}<div class="progress"><i data-w="${r.score == null ? 0 : r.score / 100}"></i></div></div>
+      <div>Crowd hype<div class="progress"><i data-w="${r.hype / 100}"></i></div></div></div>`;
+    requestAnimationFrame(() => requestAnimationFrame(() => qsa('#score .progress i').forEach(i => i.style.setProperty('--w', i.dataset.w))));
+  }
+
+  function renderOverlay() {
+    const res = $('results'), gl = $('gallery');
+    res.hidden = S.overlay !== 'results'; gl.hidden = S.overlay !== 'gallery';
+    if (S.overlay === 'results') {
+      const b = Host.board(), top = b.slice(0, 3), rest = b.slice(3, 10);
+      const pod = [1, 0, 2].filter(i => top[i]).map(i => `<div class="p${i + 1}"><div style="font-size:2em">${MEDAL[i]}</div><div class="nm">${esc(top[i].name)}</div><div class="pt">${top[i].total}</div><small>${top[i].songs} song${top[i].songs === 1 ? '' : 's'} · best ${top[i].best}</small></div>`).join('');
+      const bestRun = S.history.filter(h => h.score != null).sort((a, c) => c.score - a.score)[0];
+      res.innerHTML = b.length ? `<h1 class="ttl" style="font-size:2.6em">Tonight’s results</h1><h2 class="ttl" style="font-size:2.2em">🏆 Winner: <span style="color:var(--gold)">${esc(b[0].name)}</span></h2>
+        <div class="podium">${pod}</div>
+        ${rest.length ? `<ol class="list" style="width:min(30em,100%);padding:0">${rest.map((r, i) => `<li class="qrow"><span class="n">${i + 4}</span><span class="tx">${esc(r.name)}</span><small>${r.total} pts</small></li>`).join('')}</ol>` : ''}
+        ${bestRun ? `<p class="muted">Best single performance: ${esc(bestRun.singer)} — ${esc(bestRun.title)} (${bestRun.score})</p>` : ''}
+        <div class="row"><button data-act="exec" data-cmd="overlayClose" id="resBack">Back to the party</button><button class="alt" data-act="exec" data-cmd="resetScores" data-confirm="1">New night (reset scores)</button></div>`
+        : `<h1 class="ttl" style="font-size:2.6em">Tonight’s results</h1><h2 class="ttl">No scores yet — sing something!</h2><button data-act="exec" data-cmd="overlayClose" id="resBack">Back to the party</button>`;
+      const rb = $('resBack'); if (rb) rb.focus();
+      confetti(60);
+    }
+    if (S.overlay === 'gallery') {
+      const all = Host.gallery.slice().reverse();
+      gl.innerHTML = `<h1 class="ttl" style="font-size:2.4em">Selfie gallery</h1>` + (all.length ? `<div class="gal">${all.map(x => `<figure><img alt="Selfie by ${esc(x.name)}" src="${x.img}"><figcaption>${esc(x.caption ? x.caption + ' — ' : '')}${esc(x.name)}${x.ok ? '' : ' (pending)'}</figcaption><button class="bad" data-act="exec" data-cmd="sdel" data-arg="${esc(x.sid)}" aria-label="Delete selfie">✕</button></figure>`).join('')}</div>` : '<p class="muted">No selfies yet.</p>') + `<button data-act="exec" data-cmd="overlayClose" id="galBack">Close</button>`;
+      const gb = $('galBack'); if (gb) gb.focus();
+    }
+  }
+
+  /* ----- host menu ----- */
+  function keepFocus(box, fn) {
+    const bs = qsa('button', box), i = bs.indexOf(document.activeElement); fn();
+    if (i >= 0) { const n = qsa('button', box)[i]; if (n) n.focus(); }
+  }
+  function renderMenu() {
+    const gs = Host.guestList(), pend = Host.gallery.filter(x => !x.ok);
+    const key = JSON.stringify([S.settings, S.phase, S.queue.map(q => q.qid), S.comments.map(c => c.cid), S.overlay, gs, pend.map(x => x.sid)]);
+    if (sig.menu === key) return; sig.menu = key;
+    const mb = (label, cmd, arg, ex = '') => `<button class="alt" data-act="exec" data-cmd="${cmd}"${arg !== undefined ? ` data-arg="${esc(arg)}"` : ''} ${ex}>${label}</button>`;
+    const tg = (label, k) => `<button class="alt" data-act="exec" data-cmd="set" data-k="${k}" data-v="${S.settings[k] ? 0 : 1}">${label}: <b>${S.settings[k] ? 'ON' : 'OFF'}</b></button>`;
+    const ell = 'min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap';
+    keepFocus($('hostMenu'), () => {
+      $('menuBtns').innerHTML = [
+        S.phase === 'lobby' && S.queue.length ? mb('▶ Play next song', 'startNow') : '', mb('⏭ Next / skip', 'skip', undefined, 'data-confirm="Press OK again"'),
+        mb('🏆 Show results (finale)', 'finale'), mb('🖼 Selfie gallery', 'gallery'),
+        tg('🗳 Voting', 'vote'), tg('⏩ Autoplay', 'autoplay'), tg('💬 Comments', 'comments'), tg('📷 Selfies', 'selfies'), tg('✅ Approve selfies', 'approve'),
+        mb('🧹 Clear comments', 'cclear'), mb('🧹 Clear selfies', 'sclear', undefined, 'data-confirm="1"'), mb('🗑 Clear queue', 'qclear', undefined, 'data-confirm="1"'),
+        mb('♻ Reset scores', 'resetScores', undefined, 'data-confirm="1"'),
+        `<button class="alt" data-act="fs">⛶ Fullscreen</button>`, mb('🆕 New room', 'newRoom', undefined, 'data-confirm="1"')
+      ].join('');
+      $('menuQueue').innerHTML = S.queue.length ? S.queue.map(q => `<div class="card row"><span class="grow" style="${ell}">${esc(q.title)} <small>· ${esc(q.by)}</small></span>${mb('▲', 'qup', q.qid)}${mb('▼', 'qdown', q.qid)}${mb('✕', 'qremove', q.qid)}</div>`).join('') : '<div class="empty">Queue is empty.</div>';
+      $('menuComments').innerHTML = S.comments.length ? S.comments.slice(-6).reverse().map(c => `<div class="card row"><span class="grow" style="overflow-wrap:anywhere"><b>${esc(c.name)}</b>: ${esc(c.text)}</span>${mb('✕', 'cdel', c.cid)}</div>`).join('') : '<div class="empty">No comments yet.</div>';
+      $('menuGuests').innerHTML = (pend.length ? pend.map(x => `<div class="card row"><img alt="" src="${x.img}" style="width:3.4em;height:3.4em;object-fit:cover;border-radius:.5em"><span class="grow">${esc(x.name)}${x.caption ? ' — ' + esc(x.caption) : ''}</span><button class="ok" data-act="exec" data-cmd="sok" data-arg="${esc(x.sid)}">✓</button>${mb('✕', 'sdel', x.sid)}</div>`).join('') : '')
+        + (gs.length ? gs.map(g => `<div class="card row"><i class="dot ${g.online ? 'on' : ''}"></i><span class="grow">${esc(g.name)}</span>${mb(g.muted ? 'Unmute' : 'Mute', 'mute', g.uid)}</div>`).join('') : '<div class="empty">No guests yet.</div>');
+    });
+  }
+
+  /* ----- Recommended (ArrowUp) ----- */
+  function renderRec() {
+    const list = recItems = Host.recommended(), lbl = Host.idle() ? '▶ Play' : '＋ Queue';
+    $('recList').innerHTML = list.length ? list.map((v, i) => `<div class="song"><img loading="lazy" alt="" src="https://i.ytimg.com/vi/${esc(v.vid)}/mqdefault.jpg"><div class="t"><b>${esc(v.title)}</b><small>${esc(v.artist)}</small></div><div class="acts"><button class="sm" data-act="recAdd" data-i="${i}">${lbl}</button></div></div>`).join('')
+      : '<div class="empty">Nothing to recommend yet. Songs that are favourited, added or sung tonight will show up here.</div>';
+  }
+
+  const sheetOpen = () => !!document.querySelector('#tv .sheet.on');
+  function openSheet(id) {
+    closeSheets(); const el = $(id); el.classList.add('on');
+    if (id === 'hostMenu') { sig.menu = null; renderMenu(); }
+    if (id === 'recSheet') renderRec();
+    setTimeout(() => { const f = el.querySelector(id === 'tvPicker' ? 'input' : 'button'); if (f) f.focus({ preventScroll: true }); }, 280);
+  }
+  function closeSheets() { qsa('.sheet.on').forEach(x => x.classList.remove('on')); }
+  function closeTop() {
+    if (sheetOpen()) { closeSheets(); return true; }
+    if (S.overlay) { Host.exec('overlayClose'); return true; }
+    return false;
+  }
+
+  /* ----- HUD ----- */
+  const hudApplies = () => !!(S.now || S.phase === 'voting' || S.phase === 'score');
+  function showHud() {
+    if (!active || sheetOpen() || S.overlay || !hudApplies()) return;
+    const h = $('hud'); const wasHidden = h.classList.contains('hide'); h.classList.remove('hide');
+    if (wasHidden && !h.contains(document.activeElement)) { const b = $('hPause'); if (b) b.focus({ preventScroll: true }); }
+    clearTimeout(hudT); hudT = setTimeout(() => { h.classList.add('hide'); if (h.contains(document.activeElement)) document.activeElement.blur(); }, 6000);
+  }
+
+  /* ----- live effects ----- */
+  function floatEmoji(e) {
+    if (floats >= 28) return;
+    const frag = document.createDocumentFragment();
+    for (let i = 0; i < 2; i++) {
+      const d = document.createElement('span'); d.className = 'fl'; d.textContent = e; floats++;
+      d.style.left = (Math.random() < .5 ? 2 + Math.random() * 8 : 88 + Math.random() * 8) + 'vw';
+      d.style.setProperty('--sx', (Math.random() * 80 - 40) + 'px'); d.style.setProperty('--rot', (Math.random() * 30 - 15) + 'deg');
+      d.style.setProperty('--d', (2.6 + Math.random() * 1.4) + 's'); d.style.animationDelay = (i * .18) + 's';
+      d.addEventListener('animationend', () => { d.remove(); floats--; }, { once: true }); frag.appendChild(d);
+    }
+    $('floatLayer').appendChild(frag);
+  }
+  /* comments: left lane, 85% opaque, text only (no names), max 3, in a narrow gutter so lyrics / Up Next stay clear */
+  function addCmt(c) {
+    const box = $('cmtLeft'), d = document.createElement('div'); d.className = 'cmt'; d.dataset.cid = c.cid; d.textContent = c.text;
+    box.appendChild(d); while (box.children.length > 3) box.firstChild.remove(); setTimeout(() => d.remove(), 9000);
+  }
+  function clearCmt(cid) { const box = $('cmtLeft'); if (cid) qsa('.cmt', box).filter(x => x.dataset.cid === cid).forEach(x => x.remove()); else box.replaceChildren(); }
+  /* selfies: small, right side below Up Next, scattered, no name, no visible X — tap / press OK to hide */
+  const SLOTS = [[2, 3], [38, 26], [62, 2]];
+  function showSelfie(e) {
+    const z = $('selfieZone'), b = document.createElement('button'), im = document.createElement('img');
+    b.className = 'selfie'; b.type = 'button'; b.setAttribute('aria-label', 'Hide this selfie'); im.alt = 'Guest selfie'; im.src = e.img; b.appendChild(im);
+    if (e.caption) { const sp = document.createElement('span'); sp.textContent = e.caption; b.appendChild(sp); }
+    const sl = SLOTS[slot++ % 3];
+    b.style.left = (sl[0] + Math.random() * 6) + '%'; b.style.top = (sl[1] + Math.random() * 8) + '%'; b.style.setProperty('--rot', (Math.random() * 16 - 8) + 'deg');
+    b.onclick = () => b.remove(); z.appendChild(b); while (z.children.length > 3) z.firstChild.remove(); setTimeout(() => b.remove(), 60000);
+  }
+  function celebrate(d) {
+    if (now() - lastCel < 20000) return; lastCel = now();
+    const c = $('celebrate'); c.querySelector('.big').textContent = d[0]; c.querySelector('.msg').textContent = d[1]; c.classList.add('on'); confetti(60);
+    setTimeout(() => c.classList.remove('on'), 4200);
+  }
+  const events = {
+    react: d => floatEmoji(d.e), comment: addCmt, clearFeed: clearCmt, celebrate, selfie: showSelfie,
+    gallery: () => { sig.ovl = sig.menu = null; queueRender(); },
+    toast: m => toast(m, 4000),
+    loading: it => { if (!active) return; $('loadSinger').textContent = it.by; $('loadSong').textContent = it.title; $('loadBtn').hidden = true; $('loading').hidden = false; showHud(); },
+    loadSlow: () => { if ($('loading').hidden) return; $('loadBtn').hidden = false; $('loadBtn').focus(); },
+    playing: () => { $('loading').hidden = true; },
+    score: r => { if (r.score >= 80) confetti(60); },
+    finale: () => confetti(120),
+    room: () => { renderQr(); sig.top = null; clearCmt(); $('selfieZone').replaceChildren(); queueRender(); }
+  };
+
+  /* ----- 1-second tick: progress + vote countdown ----- */
+  function tick() {
+    if (!active) return;
+    if (S.phase === 'playing') {
+      const p = Player.progress();
+      if (p && p.d > 0) { $('nbBar').style.transform = 'scaleX(' + clamp(p.t / p.d, 0, 1) + ')'; $('nbTime').textContent = fmt(p.t) + ' / ' + fmt(p.d); }
+    } else if (S.phase === 'voting' && S.vote) {
+      $('vLeft').textContent = Math.max(0, Math.ceil((S.vote.endsAt - now()) / 1000));
+    } else if (sig.tickIdle !== S.phase) { $('nbBar').style.transform = 'scaleX(0)'; $('nbTime').textContent = ''; }
+    sig.tickIdle = S.phase;
+  }
+
+  async function keepAwake() { try { if (navigator.wakeLock && document.visibilityState === 'visible') await navigator.wakeLock.request('screen'); } catch (e) {} }
+  function fullscreen() {
+    try { if (document.fullscreenElement) document.exitFullscreen(); else (document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen).call(document.documentElement); } catch (e) {}
+  }
+  function fit() {
+    const w = $('stageWrap'), st = $('stage'); if (!w.clientWidth || !w.clientHeight) return;
+    const W = w.clientWidth, H = w.clientHeight, sw = Math.min(W, H * 16 / 9);
+    st.style.width = sw + 'px'; st.style.height = (sw * 9 / 16) + 'px';
+  }
+
+  /* ----- actions ----- */
+  ACT.exec = d => { const arg = d.k ? { k: d.k, v: d.v === '1' } : d.arg; Host.exec(d.cmd, arg); };
+  ACT.tvMenu = () => openSheet('hostMenu');
+  ACT.tvAdd = () => openSheet('tvPicker');
+  ACT.closeSheets = closeSheets;
+  ACT.fs = () => fullscreen();
+  ACT.tvPlayNow = () => { $('loadBtn').hidden = true; Player.resume(); };
+  ACT.hPause = () => Host.exec('pause');
+  ACT.hRestart = () => Host.exec('restart');
+  ACT.hFinish = () => Host.exec('finish');
+  ACT.hSkip = () => Host.exec('skip');
+  ACT.hVolD = () => { Host.exec('vol', -10); toast('🔉 Volume ' + S.vol + '%', 1200); };
+  ACT.hVolU = () => { Host.exec('vol', 10); toast('🔊 Volume ' + S.vol + '%', 1200); };
+  ACT.saveBase = () => { store.set('dmz:base', $('baseIn').value.trim()); renderQr(); toast('Join link saved'); };
+  ACT.recAdd = d => { const v = recItems[+d.i]; if (!v) return; const r = Host.addSong({ vid: v.vid, title: v.title, artist: v.artist }, Host.hostWho); toast((r.ok ? '✓ ' : '⚠ ') + r.msg, 2500); if (r.ok) closeSheets(); };
+  ACT.gateStart = () => { $('gate').hidden = true; fullscreen(); keepAwake(); Host.start(); queueRender(); };
+
+  /* ----- remote / keyboard ----- */
+  const visible = el => el.offsetParent !== null;
+  function onKey(e) {
+    if (!active || !$('gate').hidden) return;
+    const k = e.key, tag = (e.target || {}).tagName || '', typing = tag === 'INPUT' || tag === 'TEXTAREA';
+    if (['Escape', 'GoBack', 'BrowserBack', 'XF86Back'].includes(k) || e.keyCode === 4 || (k === 'Backspace' && !typing)) { if (closeTop()) { e.preventDefault(); e.stopPropagation(); } return; }
+    const arrow = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(k);
+    const sheet = document.querySelector('#tv .sheet.on');
+    if (sheet) {      // inside a menu the arrows just move the focus ring
+      if (arrow && tag !== 'TEXTAREA' && !(tag === 'INPUT' && (k === 'ArrowLeft' || k === 'ArrowRight'))) {
+        const bs = qsa('button:not(:disabled),input', sheet).filter(visible); let i = bs.indexOf(document.activeElement); if (i < 0) i = 0;
+        e.preventDefault(); bs[clamp(i + ((k === 'ArrowDown' || k === 'ArrowRight') ? 1 : -1), 0, bs.length - 1)].focus();
+      }
+      return;
+    }
+    if (typing || S.overlay) return;
+    if (k === 'ArrowUp') { e.preventDefault(); e.stopPropagation(); openSheet('recSheet'); return; }   // ArrowUp = Recommended only
+    if (k === 'm' || k === 'M') { openSheet('hostMenu'); return; }
+    if (k === 'f' || k === 'F') { fullscreen(); return; }
+    if (hudApplies() && (k === 'Enter' || k === ' ' || k === 'ArrowDown' || k === 'ArrowLeft' || k === 'ArrowRight')) {
+      const h = $('hud');
+      if (h.classList.contains('hide')) { e.preventDefault(); e.stopPropagation(); showHud(); return; }   // first OK / arrow only wakes the HUD — it can never skip
+      if (k === 'ArrowLeft' || k === 'ArrowRight') {
+        e.preventDefault(); const bs = qsa('button:not(:disabled)', h); let i = bs.indexOf(document.activeElement); if (i < 0) i = 0;
+        bs[clamp(i + (k === 'ArrowRight' ? 1 : -1), 0, bs.length - 1)].focus();
+      } else if (k === 'ArrowDown') e.preventDefault();
+    }
+    showHud();
+  }
+
+  function init() {
+    active = true; document.documentElement.classList.add('tv'); $('tv').hidden = false;
+    Host.ui.render = queueRender; Host.ui.event = (t, d) => { const f = events[t]; if (f) f(d); };
+    Host.ui.status = st => { netSt = st; sig.top = null; queueRender(); };
+    Host.init();
+    picker = mountPicker($('tvPk'), async song => Host.addSong(song, Host.hostWho), () => Host.idle() ? 'play' : 'queue');
+    renderQr(); $('gate').hidden = false; $('gateBtn').focus();
+    new ResizeObserver(fit).observe($('stageWrap')); fit();
+    setInterval(tick, 1000); render();
+    ['pointermove', 'pointerdown', 'touchstart'].forEach(ev => document.addEventListener(ev, showHud, { passive: true }));
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') keepAwake(); });
+    document.addEventListener('keydown', onKey, true);
+  }
+  return { init };
+})();
+
+/* ---------- 7. phone UI ---------- */
+const Phone = (() => {
+  let uid = store.get('dmz:uid', null); if (!uid) { uid = 'u' + rid(10); store.set('dmz:uid', uid); }
+  let name = store.get('dmz:name', ''), room = '', net = null, G = null, conn = 'connecting', tab = 'songs', reqN = 0, picker = null;
+  let stream = null, facing = 'user', selfieData = '', lastReact = 0, cooldownT = 0, voteT = 0, promptedVote = '', emoTab = 0;
+  const pend = new Map(), sig = {}, myVotes = {};
+  const upd = (k, v, fn) => { if (sig[k] === v) return false; sig[k] = v; fn(); return true; };
+  const EMO = [['🕘 Recent', null], ['🔥 Hype', '🔥 👏 🙌 🎉 💥 ⚡ 🤩 📣 🏆 💯'], ['😍 Love', '😍 🤩 💖 🫶 😮 🤯 ✨ 🌟 🥰 💘'], ['😂 Roast', '😂 🤣 💀 👀 🍿 🤡 🫡 🫠 😅 🎯'],
+    ['💅 Diva', '💅 👑 🎭 💃 🕺 🎤 ✨ 🥂 🌟 😎'], ['🪩 Dance', '🪩 🕺 💃 🎶 🎵 🔊 👟 🔥 🙌 🥳'], ['🔁 Encore', '🔁 ➕ 🎤 🙌 🔥 🎟️ 🎶 🤩 💯 👏'], ['😬 Oops', '😬 🙈 🙉 😅 🫠 🎶 🫣 🤏 💥 🙏'], ['🎼 Belting', '🎼 🎙️ 📈 🚨 💥 🤯 😮 🔥 ⚡ 🎯']];
+  const CONN = { online: ['on', 'Connected'], connecting: ['wait', 'Connecting'], lost: ['wait', 'Reconnecting'], nohost: ['off', 'TV not found'], offline: ['off', 'No internet'], nopeer: ['off', 'Offline'] };
+  const grade = sc => sc == null ? '–' : sc >= 90 ? 'S' : sc >= 80 ? 'A' : sc >= 65 ? 'B' : sc >= 50 ? 'C' : 'D';
+
+  /* ----- messaging ----- */
+  const idle = () => !!(G && G.phase === 'lobby' && !G.now && !G.queue.length);
+  const send = m => net ? net.post(m) : false;
+  function request(m, ms = 6000) {
+    return new Promise(res => {
+      const id = ++reqN; m.rid = id; pend.set(id, res);
+      if (!send(m)) { pend.delete(id); return res({ ok: false, msg: 'Not connected to the TV yet' }); }
+      setTimeout(() => { if (pend.delete(id)) res({ ok: false, msg: 'No answer from the TV — check the connection' }); }, ms);
+    });
+  }
+  const hello = () => send({ t: 'hello', name, pin: sessionStorage.getItem('dmz:pin:' + room) || '' });
+  function onMsg(m) {
+    if (!m || typeof m !== 'object') return;
+    if (m.t === 'ack') { const f = pend.get(m.rid); if (f) { pend.delete(m.rid); f(m); } return; }
+    if (m.t !== 'state' || m.room !== room) return;
+    if (G && m.v < G.v) return;
+    G = m; renderAll();
+  }
+  function setConn(st) {
+    if (st === conn && sig.conn) return; conn = st; sig.conn = 1;
+    const c = CONN[st] || CONN.connecting; $('pConn').innerHTML = `<i class="dot ${c[0]}"></i><span class="ct">${c[1]}</span>`; $('pConn').title = c[1];
+    sig.banner = null; renderBanner();
+  }
+
+  /* ----- join ----- */
+  function showJoin(code, msg) {
+    $('phone').hidden = false; document.documentElement.classList.add('phone');
+    $('joinScreen').hidden = false; $('phoneApp').hidden = true;
+    $('jCode').value = code || normRoom(store.get('dmz:lastGuestRoom', '')); $('jName').value = name; $('jMsg').textContent = msg || '';
+    (($('jCode').value.length < 6) ? $('jCode') : $('jName')).focus();
+  }
+  function join(code, nm) {
+    code = normRoom(code); nm = clean(nm, 20) || 'Guest ' + rid(2);
+    if (code.length < 6) { $('jMsg').textContent = 'Room codes have 6 characters.'; return; }
+    if (net) net.close();
+    room = code; name = nm; G = null; store.set('dmz:name', name); store.set('dmz:lastGuestRoom', room);
+    try { history.replaceState(null, '', '?r=' + room); } catch (e) {}
+    $('phone').hidden = false; document.documentElement.classList.add('phone');
+    $('joinScreen').hidden = true; $('phoneApp').hidden = false;
+    $('pName').title = name;
+    if (!picker) { picker = mountPicker($('phonePk'), async song => request({ t: 'add', song }), () => idle() ? 'play' : 'queue'); buildEmoji(); }
+    Object.keys(sig).forEach(k => delete sig[k]);
+    net = createGuestNet(room, uid, { msg: onMsg, status: setConn, hello });
+    setTimeout(hello, 500);
+    setConn('connecting'); setTab('songs'); renderAll();
+  }
+  setInterval(() => { if (net && document.visibilityState === 'visible') send({ t: 'ping', v: G ? G.v : -1 }); }, 12000);
+  document.addEventListener('visibilitychange', () => { if (net && document.visibilityState === 'visible') { net.poke(); hello(); } });
+
+  /* ----- rendering ----- */
+  function setTab(t) {
+    tab = t; qsa('#pNav button').forEach(b => b.classList.toggle('on', b.dataset.tab === t));
+    qsa('.pane').forEach(p => p.classList.toggle('on', p.id === 'pane-' + t));
+    sig[t] = null; renderAll();
+  }
+  function renderAll() {
+    if (!room || $('phoneApp').hidden) return;
+    renderBanner(); renderVote(); upd('idle', String(idle()), () => { if (picker) picker.refresh(); });
+    if (!G) { if (tab !== 'songs' && tab !== 'react') $('pane-' + tab).innerHTML = '<div class="empty">Waiting for the TV…</div>'; return; }
+    if (tab === 'queue') renderQueue(); else if (tab === 'scores') renderScores(); else if (tab === 'host') renderHost();
+  }
+  function renderBanner() {
+    let html = '', cls = '';
+    if (conn !== 'online' && !G) html = conn === 'nohost' ? `Can’t find room ${esc(room)} — check the code and that the TV screen is open.` : conn === 'offline' ? 'No internet connection to the matchmaking server.' : conn === 'nopeer' ? 'The connection library is blocked on this network.' : 'Connecting to the TV…';
+    else if (conn !== 'online' && G) html = 'Reconnecting…';
+    else if (G && G.phase === 'voting' && G.vote && G.vote.uid !== uid && !(G.you.vote || myVotes[G.vote.qid])) html = `<button class="sm" data-act="openVote" style="min-height:30px">⭐ Vote now for ${esc(G.vote.singer)}</button>`;
+    else if (G && G.overlay === 'results' && G.board[0]) { html = `🏆 Winner: ${esc(G.board[0].name)} — ${G.board[0].total} pts`; cls = 'good'; }
+    upd('banner', html + cls, () => { $('banner').innerHTML = html ? `<div class="${cls}">${html}</div>` : ''; });
+  }
+  function renderVote() {
+    const v = G && G.vote, can = v && G.phase === 'voting' && v.uid !== uid && !(G.you.vote || myVotes[v.qid]);
+    const sh = $('voteSheet');
+    if (!can) { if (sh.classList.contains('on') && sh.dataset.q) { sh.classList.remove('on'); sh.dataset.q = ''; } clearInterval(voteT); return; }
+    if (sh.dataset.q !== v.qid) {
+      sh.dataset.q = v.qid;
+      sh.innerHTML = `<h3>⭐ Rate ${esc(v.singer)}</h3><p class="muted" style="margin:0 0 .6em">${esc(v.title)} · <span id="vSecs"></span>s left</p><div class="stars">${[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(n => `<button data-act="vote" data-n="${n}">${n}</button>`).join('')}</div><button class="ghost" data-act="closeSheets" style="width:100%;margin-top:.7em">Not now</button>`;
+      if (promptedVote !== v.qid) { promptedVote = v.qid; sh.classList.add('on'); navigator.vibrate && navigator.vibrate(60); }
+    }
+    clearInterval(voteT); const tickV = () => { const e = $('vSecs'); if (e) e.textContent = Math.max(0, Math.ceil((v.endsAt - now()) / 1000)); }; tickV(); voteT = setInterval(tickV, 1000);
+  }
+  function renderQueue() {
+    const q = G.queue, nowp = G.now;
+    const key = JSON.stringify([q.map(x => x.qid), nowp && nowp.qid, G.phase, G.paused]);
+    upd('queue', key, () => {
+      const head = nowp ? `<div class="nowCard"><small>${G.paused ? '⏸ Paused' : 'Now singing'}</small><div class="h2" style="margin:0">${esc(nowp.by)}${nowp.uid === uid ? ' (you!)' : ''}</div><div>${esc(nowp.title)}</div></div>`
+        : `<div class="nowCard"><b>${G.phase === 'voting' ? '⭐ Voting in progress' : G.phase === 'score' ? '🎉 Scores are in' : 'Nothing playing'}</b><br><small>${q.length ? 'Next song starts soon' : 'Add a song from the Songs tab'}</small></div>`;
+      $('pane-queue').innerHTML = head + `<div class="h2">Up next (${q.length})</div>` + (q.length ? `<div class="list">${q.map((x, i) => `<div class="pqi${x.uid === uid ? ' mine' : ''}"><span class="n">${i + 1}</span><div class="t"><b>${esc(x.title)}</b><small>${esc(x.by)}${x.uid === uid ? ' · you' : ''}</small></div>${x.uid === uid ? `<div class="b"><button class="alt" data-act="moveMine" data-qid="${esc(x.qid)}" data-dir="-1" aria-label="Move earlier">▲</button><button class="alt" data-act="moveMine" data-qid="${esc(x.qid)}" data-dir="1" aria-label="Move later">▼</button><button class="bad" data-act="removeMine" data-qid="${esc(x.qid)}" aria-label="Remove">✕</button></div>` : ''}</div>`).join('')}</div>` : '<div class="empty">The queue is empty.</div>');
+    });
+  }
+  function renderScores() {
+    upd('scores', JSON.stringify([G.board, G.history, G.overlay]), () => {
+      const MED = ['🥇', '🥈', '🥉'];
+      $('pane-scores').innerHTML = (G.overlay === 'results' && G.board[0] ? `<div class="nowCard"><div class="h2" style="margin:0">🏆 Winner: ${esc(G.board[0].name)}</div><div>${G.board[0].total} points</div></div>` : '')
+        + `<div class="h2">Leaderboard</div>` + (G.board.length ? `<div class="list">${G.board.map((r, i) => `<div class="rank${r.name === name ? ' me' : ''}"><span class="n">${MED[i] || i + 1}</span><div class="t"><b>${esc(r.name)}</b><small>${r.songs} song${r.songs === 1 ? '' : 's'} · best ${r.best}</small></div><span class="pt">${r.total}</span></div>`).join('')}</div>` : '<div class="empty">No scores yet. Vote on the first performance!</div>')
+        + `<div class="h2" style="margin-top:1em">Recent performances</div>` + (G.history.length ? `<div class="list">${G.history.map(h => `<div class="rank"><span class="n">${grade(h.score)}</span><div class="t"><b>${esc(h.singer)}</b><small>${esc(h.title)}</small></div><span class="pt">${h.score == null ? '—' : h.score}</span></div>`).join('')}</div>` : '<div class="empty">Nothing yet.</div>')
+        + `<button class="ghost" data-act="leave" style="width:100%;margin-top:1.2em">Leave this party</button>`;
+    });
+  }
+  function renderHost() {
+    const admin = !!G.you.admin;
+    if (!admin) {
+      upd('host', 'locked', () => {
+        $('pane-host').innerHTML = `<div class="sect"><div class="h2">🔒 Host controls</div><p class="hint" style="margin-top:0">Enter the 4-digit PIN shown in the TV’s Menu to control playback, the queue and moderation from this phone.</p><input id="pinIn" inputmode="numeric" maxlength="4" placeholder="PIN" autocomplete="off"><button data-act="unlock" style="width:100%;margin-top:.6em">Unlock</button><p class="hint err" id="pinMsg"></p></div>`;
+      }); return;
+    }
+    const s = G.settings, key = JSON.stringify([G.queue.map(x => x.qid), G.phase, G.paused, G.vol, s, G.comments, G.selfies, G.guestList, G.overlay]);
+    upd('host', key, () => {
+      const c = (l, cmd, arg, cls = 'alt', ex = '') => `<button class="${cls} sm" data-act="ctl" data-cmd="${cmd}"${arg !== undefined ? ` data-arg="${esc(arg)}"` : ''} ${ex}>${l}</button>`;
+      const tg = (l, k) => `<button class="alt sm" data-act="ctl" data-cmd="set" data-k="${k}" data-v="${s[k] ? 0 : 1}">${l}: <b>${s[k] ? 'ON' : 'OFF'}</b></button>`;
+      $('pane-host').innerHTML = `
+        <div class="sect"><div class="h2">Playback · ${esc(G.phase)}</div><div class="row wrap">
+          ${c(G.paused ? '▶ Play' : '⏸ Pause', 'pause')}${c('⏮ Restart', 'restart')}${c('✔ Score it', 'finish')}${c('⏭ Next', 'skip')}${c('▶ Start', 'startNow')}${c('🔉', 'vol', -10)}${c('🔊', 'vol', 10)}</div><small>Volume ${G.vol}%</small></div>
+        <div class="sect"><div class="h2">Queue (${G.queue.length})</div>${G.queue.length ? `<div class="list">${G.queue.map(x => `<div class="pqi"><div class="t"><b>${esc(x.title)}</b><small>${esc(x.by)}</small></div><div class="b">${c('⤒', 'qtop', x.qid)}${c('▲', 'qup', x.qid)}${c('▼', 'qdown', x.qid)}${c('✕', 'qremove', x.qid, 'bad')}</div></div>`).join('')}</div>` : '<div class="empty">Empty</div>'}${G.queue.length ? `<div style="margin-top:.6em">${c('🗑 Clear queue', 'qclear', undefined, 'bad', 'data-confirm="1"')}</div>` : ''}</div>
+        <div class="sect"><div class="h2">Party</div><div class="row wrap">${tg('🗳 Voting', 'vote')}${tg('⏩ Autoplay', 'autoplay')}${tg('💬 Comments', 'comments')}${tg('📷 Selfies', 'selfies')}${tg('✅ Approve selfies', 'approve')}</div>
+          <div class="row wrap" style="margin-top:.6em">${G.overlay === 'results' ? c('Close results', 'overlayClose', undefined, 'ok') : c('🏆 Show results on TV', 'finale')}${G.overlay === 'gallery' ? c('Close gallery', 'overlayClose') : c('🖼 Gallery on TV', 'gallery')}${c('♻ Reset scores', 'resetScores', undefined, 'bad', 'data-confirm="1"')}</div></div>
+        <div class="sect"><div class="h2">Moderation</div>
+          <div class="row"><b class="grow">Comments</b>${G.comments.length ? c('Clear all', 'cclear', undefined, 'bad') : ''}</div>
+          ${G.comments.length ? `<div class="list" style="margin:.4em 0 .8em">${G.comments.slice(0, 12).map(x => `<div class="pqi"><div class="t"><b>${esc(x.name)}</b><small style="white-space:normal">${esc(x.text)}</small></div>${c('✕', 'cdel', x.cid, 'bad')}</div>`).join('')}</div>` : '<div class="empty">No comments</div>'}
+          <div class="row"><b class="grow">Selfies</b>${G.selfies.length ? c('Clear all', 'sclear', undefined, 'bad') : ''}</div>
+          ${G.selfies.length ? `<div class="list" style="margin:.4em 0 .8em">${G.selfies.slice(0, 10).map(x => `<div class="pqi"><div class="t"><b>${esc(x.name)}</b><small>${esc(x.caption)}${x.ok ? '' : ' · pending'}</small></div>${x.ok ? '' : c('✓', 'sok', x.sid, 'ok')}${c('✕', 'sdel', x.sid, 'bad')}</div>`).join('')}</div>` : '<div class="empty">No selfies</div>'}
+          <b>Guests</b>${G.guestList.length ? `<div class="list" style="margin-top:.4em">${G.guestList.map(g => `<div class="pqi"><i class="dot ${g.online ? 'on' : ''}"></i><div class="t"><b>${esc(g.name)}</b></div>${c(g.muted ? 'Unmute' : 'Mute', 'mute', g.uid)}</div>`).join('')}</div>` : '<div class="empty">None</div>'}</div>`;
+    });
+  }
+
+  /* ----- reactions / comments ----- */
+  function buildEmoji() {
+    const QUICK = ['🔥', '😂', '👏', '💅', '🪩'], recents = () => store.get('dmz:emoji', []);
+    $('quickEmoji').innerHTML = QUICK.map(e => `<button data-act="react" data-e="${e}" aria-label="Send ${e}">${e}</button>`).join('');
+    const draw = () => {
+      $('emoTabs').innerHTML = EMO.map((c, i) => `<button class="${i === emoTab ? 'on' : ''}" data-act="emoTab" data-i="${i}">${c[0]}</button>`).join('');
+      const list = emoTab === 0 ? recents() : EMO[emoTab][1].split(' ');
+      $('emoGrid').innerHTML = list.length ? list.map(e => `<button data-act="react" data-e="${esc(e)}" aria-label="Send ${esc(e)}">${esc(e)}</button>`).join('') : '<div class="empty" style="grid-column:1/-1">No recents yet — pick from a category.</div>';
+    };
+    ACT.emoTab = d => { emoTab = +d.i; draw(); };
+    ACT.emojiMore = () => { emoTab = recents().length ? 0 : 1; draw(); $('emojiSheet').classList.add('on'); };
+    ACT.react = d => {
+      if (now() - lastReact < 600) return; lastReact = now(); send({ t: 'react', e: d.e });
+      store.set('dmz:emoji', [d.e, ...recents().filter(x => x !== d.e)].slice(0, 12)); navigator.vibrate && navigator.vibrate(15); toast('Sent ' + d.e, 700);
+      $('emojiSheet').classList.remove('on');
+    };
+  }
+  function cooldown(ms) {
+    const b = $('cSend'); let left = Math.ceil(ms / 1000); b.disabled = true; clearInterval(cooldownT);
+    const f = () => { if (left <= 0) { clearInterval(cooldownT); b.disabled = false; b.textContent = 'Send'; } else { b.textContent = left-- + 's'; } };
+    f(); cooldownT = setInterval(f, 1000);
+  }
+  ACT.sendComment = async () => {
+    const i = $('cIn'), text = i.value.trim(); if (!text) return;
+    const r = await request({ t: 'comment', text }); $('cHint').textContent = (r.ok ? '✓ ' : '⚠ ') + r.msg; $('cHint').className = 'hint' + (r.ok ? '' : ' err');
+    if (r.ok) { i.value = ''; cooldown(5000); }
+  };
+
+  /* ----- selfie ----- */
+  const camUI = (video, msg) => { $('camVideo').hidden = !video; $('camShot').hidden = !video; $('camMsg').textContent = msg || ''; };
+  function stopStream() { if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; } }
+  async function startStream() {
+    stopStream();
+    stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: facing, width: { ideal: 720 }, height: { ideal: 720 } }, audio: false });
+    const v = $('camVideo'); v.srcObject = stream; v.classList.toggle('mirror', facing === 'user'); camUI(true, ''); try { await v.play(); } catch (e) {}
+  }
+  async function openCam() {
+    $('camLayer').hidden = false;
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !isSecureContext) { camUI(false, 'Live camera needs a secure (https) page. Use “Upload instead” — on phones it opens your camera app.'); return; }
+    camUI(false, 'Starting camera…');
+    try { await startStream(); }
+    catch (e) { camUI(false, e && e.name === 'NotAllowedError' ? 'Camera permission was denied. Allow it in your browser’s site settings, or use “Upload instead”.' : 'No usable camera found. Use “Upload instead”.'); }
+  }
+  function closeCam() { stopStream(); $('camLayer').hidden = true; }
+  function squareToData(src, w, h) {
+    const c = document.createElement('canvas'); c.width = c.height = 360; const x = c.getContext('2d'), side = Math.min(w, h);
+    x.drawImage(src, (w - side) / 2, (h - side) / 2, side, side, 0, 0, 360, 360);
+    let d = c.toDataURL('image/jpeg', .62); if (d.length > 110000) d = c.toDataURL('image/jpeg', .45); return d;
+  }
+  function preview(data) { selfieData = data; $('selfiePrev').src = data; $('selfieCap').value = ''; closeCam(); $('selfieSheet').classList.add('on'); }
+  ACT.selfieCam = openCam;
+  ACT.selfieFile = () => { const f = $('selfieFile'); f.value = ''; f.click(); };
+  ACT.camUpload = () => { closeCam(); ACT.selfieFile(); };
+  ACT.camClose = closeCam;
+  ACT.camFlip = async () => { facing = facing === 'user' ? 'environment' : 'user'; try { await startStream(); } catch (e) { camUI(false, 'Could not switch camera.'); } };
+  ACT.camShot = () => { const v = $('camVideo'); if (!v.videoWidth) return; preview(squareToData(v, v.videoWidth, v.videoHeight)); };
+  ACT.selfieRetake = () => { $('selfieSheet').classList.remove('on'); openCam(); };
+  ACT.selfieSend = async () => {
+    if (!selfieData) return; const b = qsa('[data-act=selfieSend]')[0]; b.disabled = true;
+    const r = await request({ t: 'selfie', img: selfieData, caption: $('selfieCap').value }, 12000); b.disabled = false;
+    toast((r.ok ? '📷 ' : '⚠ ') + r.msg, 3500); if (r.ok) { $('selfieSheet').classList.remove('on'); selfieData = ''; }
+  };
+  function onFile(file) {
+    if (!file) return; const img = new Image(), url = URL.createObjectURL(file);
+    img.onload = () => { try { preview(squareToData(img, img.naturalWidth, img.naturalHeight)); } finally { URL.revokeObjectURL(url); } };
+    img.onerror = () => { URL.revokeObjectURL(url); toast('⚠ That file is not a usable image'); };
+    img.src = url;
+  }
+
+  /* ----- actions ----- */
+  ACT.join = () => join($('jCode').value, $('jName').value);
+  ACT.rename = () => { const n = clean(prompt('Your name', name) || '', 20); if (!n) return; name = n; store.set('dmz:name', name); $('pName').title = name; send({ t: 'name', name }); toast('Name saved: ' + name, 1500); };
+  ACT.leave = () => { try { history.replaceState(null, '', location.pathname); } catch (e) {} location.reload(); };
+  ACT.moveMine = async d => { const r = await request({ t: 'moveMine', qid: d.qid, dir: +d.dir }); if (!r.ok) toast('⚠ ' + r.msg); };
+  ACT.removeMine = async d => { const r = await request({ t: 'remove', qid: d.qid }); toast((r.ok ? '' : '⚠ ') + r.msg, 1500); };
+  ACT.openVote = () => { const sh = $('voteSheet'); sh.dataset.q = ''; renderVote(); sh.classList.add('on'); };
+  ACT.vote = async d => {
+    const q = G && G.vote && G.vote.qid; if (!q) return; $('voteSheet').classList.remove('on');
+    const r = await request({ t: 'vote', n: +d.n }); if (r.ok) myVotes[q] = +d.n; toast((r.ok ? '⭐ Thanks! You gave ' + d.n : '⚠ ' + r.msg), 2200); renderAll();
+  };
+  ACT.unlock = async () => {
+    const pin = $('pinIn').value.trim(); const r = await request({ t: 'unlock', pin });
+    if (r.ok) { try { sessionStorage.setItem('dmz:pin:' + room, pin); } catch (e) {} toast('🎛 Host controls unlocked'); sig.host = null; } else if ($('pinMsg')) $('pinMsg').textContent = r.msg;
+  };
+  ACT.ctl = d => { const arg = d.k ? { k: d.k, v: d.v === '1' } : (d.arg !== undefined && /^-?\d+$/.test(d.arg) && d.cmd === 'vol' ? +d.arg : d.arg); request({ t: 'ctl', cmd: d.cmd, arg }).then(r => { if (!r.ok) toast('⚠ ' + r.msg); }); };
+
+  function init(code) {
+    $('selfieFile').onchange = e => onFile(e.target.files[0]);
+    $('cIn').onkeydown = e => { if (e.key === 'Enter') ACT.sendComment(); };
+    $('jCode').oninput = e => { e.target.value = normRoom(e.target.value); };
+    qsa('#pNav button').forEach(b => b.onclick = () => setTab(b.dataset.tab));
+    document.addEventListener('keydown', e => { if (e.key === 'Enter' && !$('joinScreen').hidden && /^j(Code|Name)$/.test(e.target.id)) ACT.join(); });
+    window.addEventListener('pagehide', closeCam);
+    document.addEventListener('pointerdown', e => { const sh = $('emojiSheet'); if (sh.classList.contains('on') && !e.target.closest('#emojiSheet,#emojiMore')) sh.classList.remove('on'); }, true);
+    if (code && name) join(code, name); else showJoin(code);
+  }
+  return { init };
+})();
+
+/* ---------- 8. boot ---------- */
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-act]'); if (!b || b.disabled) return;
+  if (b.dataset.confirm && !b._armed) {
+    b._armed = true; b._orig = b.innerHTML; b.innerHTML = b.dataset.confirm && b.dataset.confirm !== '1' ? b.dataset.confirm : 'Tap again to confirm';
+    setTimeout(() => { if (b._armed) { b._armed = false; b.innerHTML = b._orig; } }, 3500); return;
+  }
+  if (b._armed) { b._armed = false; b.innerHTML = b._orig; }
+  const f = ACT[b.dataset.act]; if (f) f(b.dataset, b);
+});
+function startHost() { $('chooser').hidden = true; TV.init(); }
+function startGuest(code) { $('chooser').hidden = true; Phone.init(code); }
+ACT.roleHost = startHost; ACT.roleGuest = () => startGuest('');
+window.addEventListener('error', e => { try { console.warn('dMabidz:', e.message); } catch (x) {} });
+/* cold-start splash: stays exactly 10 s (CSS fades it out at 9.5 s); the app boots behind it and keys are blocked meanwhile */
+const blockKeys = e => { e.preventDefault(); e.stopPropagation(); };
+document.addEventListener('keydown', blockKeys, true);
+setTimeout(() => {
+  document.removeEventListener('keydown', blockKeys, true);
+  const sp = $('splash'); if (sp) sp.remove();
+  if (!$('chooser').hidden) $('roleHost').focus();
+}, 10200);
+if (URLP.get('host')) startHost();
+else if (urlRoom) startGuest(urlRoom);
+else $('chooser').hidden = false;
+</script>
+</body>
+</html>
