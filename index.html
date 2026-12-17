@@ -689,6 +689,9 @@ body.guest h1{font-size:clamp(20px,6vw,30px)!important;white-space:normal!import
 #quickEmoji button,#emojiMore{flex:0 0 auto;min-width:56px;min-height:56px;font-size:26px}
 #emojiSheet{z-index:99!important;background:#1f2a36!important;border:1px solid #263240!important}
 #emojiGrid button{min-width:56px;min-height:56px;font-size:28px}
+
+/* Score running fix */
+.scoreFill{animation:none!important;transition:width 1.6s ease-out}
 </style></head><body><div id="stage"><div id="splash"><img class="logo" alt=""><h2><span class="brandName">dMabidz</span> <span class="brandKaraoke">Karaoke</span></h2><div style="font-size:24px;opacity:.85">powered by dMabidz Studios</div></div>
 <script>window.__splashT=Date.now();window.__killSplash=function(){var left=3000-(Date.now()-window.__splashT);if(left>0){setTimeout(window.__killSplash,left);return}try{var s=document.getElementById('splash');if(s&&s.parentNode)s.parentNode.removeChild(s);var q=document.getElementById('q');if(q&&!new URLSearchParams(location.search).get('room'))q.focus()}catch(e){}};setTimeout(window.__killSplash,3000);window.addEventListener('error',function(){setTimeout(window.__killSplash,50)},true);</script>
 <!-- Screen 1 Home -->
@@ -1781,9 +1784,9 @@ function showScore(prev,done){clearWall();if(partyRef)partyRef.child('nowPlaying
  card.classList.add('on');
  let render=()=>{let vote=window._songVotes?Math.min(1,window._songVoteScore/window._songVotes):.65;let raw=30+35*hype+35*vote;let score=Math.round(60+40*Math.min(1,raw/100));let grade=score>=92?'S':score>=84?'A+':score>=75?'B':score>=67?'C':'ENCORE';let title=score>=92?'Hall of Fame 🏆':score>=84?'Crowd Favourite 🔥':score>=75?'Solid Set 🎤':score>=67?'Brave Attempt 💅':'Encore Plot Twist 🍿';
   let singer=prev.addedBy||'Host',next=queue[0]?('Next: '+(queue[0].addedBy||'Host')):'Autoplay next ✨';
-  card.innerHTML='<div class="scoreInner"><div class="scoreTop"><b>dMabidz Karaoke</b><span class="scoreGrade">'+grade+'</span></div><div class="scoreSinger">'+esc(singer)+'</div><div class="scoreSong">'+esc(prev.title)+'</div><div class="scoreNum">'+score+' <small style="font-size:.28em;color:#9fb0c2">/ 100</small></div><div class="scoreTitle">'+title+'</div><div class="scoreBars"><div class="scoreBar"><span>Crowd Hype</span><div class="scoreTrack"><div class="scoreFill" style="width:'+Math.round(hype*100)+'%"></div></div></div><div class="scoreBar"><span>Room Vote</span><div class="scoreTrack"><div class="scoreFill orange" style="width:'+Math.round(vote*100)+'%"></div></div></div><div class="scoreBar"><span>Finish</span><div class="scoreTrack"><div class="scoreFill" style="width:100%"></div></div></div></div><div class="scoreFoot"><span>Top reactions '+esc(top)+'</span><span>'+esc(next)+'</span></div></div>';
-  return score};
- let final=render();let iv=setInterval(()=>{final=render()},1000);
+  card.innerHTML='<div class="scoreInner"><div class="scoreTop"><b>dMabidz Karaoke</b><span class="scoreGrade">'+grade+'</span></div><div class="scoreSinger">'+esc(singer)+'</div><div class="scoreSong">'+esc(prev.title)+'</div><div class="scoreNum">'+score+' <small style="font-size:.28em;color:#9fb0c2">/ 100</small></div><div class="scoreTitle">'+title+'</div><div class="scoreBars"><div class="scoreBar"><span>Crowd Hype</span><div class="scoreTrack"><div class="scoreFill" style="width:0" data-w="'+Math.round(hype*100)+'"></div></div></div><div class="scoreBar"><span>Room Vote</span><div class="scoreTrack"><div class="scoreFill orange" style="width:0" data-w="'+Math.round(vote*100)+'"></div></div></div><div class="scoreBar"><span>Finish</span><div class="scoreTrack"><div class="scoreFill" style="width:0" data-w="100"></div></div></div></div><div class="scoreFoot"><span>Top reactions '+esc(top)+'</span><span>'+esc(next)+'</span></div></div>';
+  requestAnimationFrame(()=>requestAnimationFrame(()=>card.querySelectorAll('.scoreFill').forEach((f,i)=>{f.style.transitionDelay=(i*.25)+'s';f.style.width=f.dataset.w+'%'})));return score};
+ let final=render();let iv=setInterval(()=>{},1000);
  setTimeout(()=>{clearInterval(iv);final=render();try{let log=JSON.parse(localStorage.getItem('kscores')||'[]');log.push({singer:prev.addedBy||'Host',title:prev.title,score:final,ts:Date.now()});localStorage.setItem('kscores',JSON.stringify(log.slice(-50)))}catch(e){}card.classList.remove('on');done()},8000);
 }
 
