@@ -682,6 +682,13 @@ body.guest h1{font-size:clamp(20px,6vw,30px)!important;white-space:normal!import
 /* Comment box fits text length */
 .floatItem.comment{width:fit-content!important;max-width:24vw!important;display:inline-block}
 @media (max-width:700px){.floatItem.comment{max-width:62vw!important}}
+
+/* Emojis visible fix */
+#reactBar{overflow:visible!important}
+#quickEmoji{display:flex!important;gap:8px;flex-wrap:nowrap;overflow-x:auto;max-width:100%;padding:2px}
+#quickEmoji button,#emojiMore{flex:0 0 auto;min-width:56px;min-height:56px;font-size:26px}
+#emojiSheet{z-index:99!important;background:#1f2a36!important;border:1px solid #263240!important}
+#emojiGrid button{min-width:56px;min-height:56px;font-size:28px}
 </style></head><body><div id="stage"><div id="splash"><img class="logo" alt=""><h2><span class="brandName">dMabidz</span> <span class="brandKaraoke">Karaoke</span></h2><div style="font-size:24px;opacity:.85">powered by dMabidz Studios</div></div>
 <script>window.__splashT=Date.now();window.__killSplash=function(){var left=3000-(Date.now()-window.__splashT);if(left>0){setTimeout(window.__killSplash,left);return}try{var s=document.getElementById('splash');if(s&&s.parentNode)s.parentNode.removeChild(s);var q=document.getElementById('q');if(q&&!new URLSearchParams(location.search).get('room'))q.focus()}catch(e){}};setTimeout(window.__killSplash,3000);window.addEventListener('error',function(){setTimeout(window.__killSplash,50)},true);</script>
 <!-- Screen 1 Home -->
