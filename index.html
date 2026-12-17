@@ -1676,8 +1676,8 @@ async function initParty(){
   let logo=document.querySelector('#splash img');
   if(logo&&logo.complete&&logo.naturalWidth){x.save();x.beginPath();x.arc(W/2,W/2,bw*0.5,0,Math.PI*2);x.clip();x.drawImage(logo,bx,by,bw,bh);x.restore()}
   x.strokeStyle='#111c2b';x.lineWidth=cell*0.12;x.beginPath();x.arc(W/2,W/2,bw*0.56,0,Math.PI*2);x.stroke();
-  x.fillStyle=ink;let fs=Math.round(cell*4.2);x.font='700 '+fs+'px "Jost",sans-serif';let tw=x.measureText('Scan to Connect').width;if(tw>W*0.92){fs=Math.floor(fs*W*0.92/tw);x.font='700 '+fs+'px "Jost",sans-serif'}
-  x.fillText('Scan to Connect',W/2,W+band*0.54,W*0.94);
+  x.fillStyle=ink;let fs=Math.round(cell*4.2);x.font='700 '+fs+'px "Jost",sans-serif';let tw=x.measureText('Scan to Connect').width;if(tw>W*0.98){fs=Math.floor(fs*W*0.98/tw);x.font='700 '+fs+'px "Jost",sans-serif'}
+  x.textAlign='center';x.fillText('Scan to Connect',W/2,W+band*0.54);
   el.innerHTML='';el.appendChild(cv);return true}
  let qrOk=false;if(window.QRCode){try{qrOk=navyQr($('qr'))&&navyQr($('playQrCode'))}catch(e){qrOk=false}}
  if(document.fonts&&document.fonts.load){Promise.all([document.fonts.load('600 40px "Jost"'),document.fonts.load('700 40px "Jost"'),document.fonts.load('40px "Great Vibes"')]).then(function(){try{navyQr($('qr'));navyQr($('playQrCode'))}catch(e){}}).catch(function(){})}
