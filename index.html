@@ -767,6 +767,9 @@ body.guest .safe{max-width:760px!important}
 
 body:has(#hud:not(.hide)) #menuPill{display:none!important}
 #hud button:focus{outline:3px solid #ffa028;outline-offset:2px}
+
+/* Main selected running outline */
+.card:focus-within,.card button:focus{outline:3px solid #ffa028!important;outline-offset:3px;box-shadow:0 0 0 3px #72b2ec,0 0 24px rgba(255,160,40,.8)!important}
 </style></head><body><div id="stage"><div id="splash"><img class="logo" alt=""><div style="font-size:24px;opacity:.85"><span class="brandPowered">powered by</span> <span class="brandName" style="font-family:'Great Vibes',cursive">dMabidz</span> <span class="brandKaraoke" style="font-family:'Great Vibes',cursive">Studios</span></div></div>
 <script>window.__splashT=Date.now();window.__killSplash=function(){var left=3000-(Date.now()-window.__splashT);if(left>0){setTimeout(window.__killSplash,left);return}try{var s=document.getElementById('splash');if(s&&s.parentNode)s.parentNode.removeChild(s);var q=document.getElementById('q');if(q&&!new URLSearchParams(location.search).get('room'))q.focus()}catch(e){}};setTimeout(window.__killSplash,3000);window.addEventListener('error',function(){setTimeout(window.__killSplash,50)},true);</script>
 <!-- Screen 1 Home -->
