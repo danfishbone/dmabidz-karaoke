@@ -1861,4 +1861,13 @@ function showScore(prev,done){clearWall();if(partyRef)partyRef.child('nowPlaying
 }
 
 initParty();
-</script><script>setTimeout(()=>{let sp=document.getElementById('splash');if(sp)sp.remove()},10000)</script></body></html>
+</script><script>setTimeout(()=>{let sp=document.getElementById('splash');if(sp)sp.remove()},10000)</script>
+<script>
+/* Phone remote */
+(function(){let q=new URLSearchParams(location.search);window.IS_REMOTE=q.get('mode')==='remote';
+function cmd(a){if(window.partyRef)partyRef.child('commands').push({a:a,ts:Date.now()})}
+if(IS_REMOTE){document.body.innerHTML='<div style="padding:24px;color:white;font-family:Jost"><h1>Phone Remote</h1><div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px">'+['Back','Pause','Next','♭ Key','♯ Key','Home'].map(x=>'<button data-a="'+x+'" style="min-height:90px;font-size:24px;border-radius:24px;background:#132334;color:white;border:2px solid #f08546">'+x+'</button>').join('')+'</div><p>Queue Search Recs use guest page</p></div>';document.querySelectorAll('button').forEach(b=>b.onclick=()=>cmd(b.dataset.a));}
+else{let iv=setInterval(()=>{if(window.partyRef){clearInterval(iv);partyRef.child('commands').limitToLast(5).on('child_added',snap=>{let v=snap.val();if(!v||Date.now()-v.ts>8000)return;if(v.a==='Pause')document.getElementById('pauseBtn')?.click();if(v.a==='Next')document.getElementById('nextBtn')?.click();if(v.a==='Back')document.getElementById('backHome')?.click();if(v.a==='Home')document.getElementById('backHome')?.click();if(v.a==='♭ Key')document.getElementById('lowerKeyHud')?.click();if(v.a==='♯ Key')document.getElementById('higherKeyHud')?.click();});}},1000)}
+})();
+</script>
+</body></html>
