@@ -703,6 +703,14 @@ body.guest .safe{max-width:760px!important}
 /* QR safe zone comments selfies never cover QR */
 #playQr{z-index:60!important}
 .floatItem.comment{top:auto}
+
+/* Emoji one line Dec 16 */
+#reactBar{display:flex!important;flex-wrap:wrap;gap:8px;align-items:center}
+#selfieBtn,#quickEmoji button,#emojiMore{min-width:44px!important;min-height:48px!important;font-size:22px!important;padding:4px 6px!important}
+#quickEmoji{flex:1 1 auto;flex-wrap:nowrap!important;overflow:hidden;justify-content:space-between}
+#emojiMore{margin-left:auto;font-size:16px!important}
+#commentIn{flex:1 1 65%;min-height:52px}
+#commentSend{flex:0 0 auto;min-height:52px}
 </style></head><body><div id="stage"><div id="splash"><img class="logo" alt=""><h2><span class="brandName">dMabidz</span> <span class="brandKaraoke">Karaoke</span></h2><div style="font-size:24px;opacity:.85">powered by dMabidz Studios</div></div>
 <script>window.__splashT=Date.now();window.__killSplash=function(){var left=3000-(Date.now()-window.__splashT);if(left>0){setTimeout(window.__killSplash,left);return}try{var s=document.getElementById('splash');if(s&&s.parentNode)s.parentNode.removeChild(s);var q=document.getElementById('q');if(q&&!new URLSearchParams(location.search).get('room'))q.focus()}catch(e){}};setTimeout(window.__killSplash,3000);window.addEventListener('error',function(){setTimeout(window.__killSplash,50)},true);</script>
 <!-- Screen 1 Home -->
@@ -1572,8 +1580,8 @@ function handleSelfieFile(file){if(!file)return;let img=new Image();img.onload=(
 function floatSelfie(r,key){if(partyMode!=='host')return;let d=document.createElement('div');d.className='selfieFloat';d.style.left=(Math.random()<.5?3:76)+'vw';d.style.setProperty('--rot',(-5+Math.random()*10)+'deg');d.innerHTML='<img alt="Selfie">'+(r.caption?'<div class="cap">'+esc(r.caption)+'</div>':'')+'<button class="hideSelfie" aria-label="Hide selfie">✕</button>';d.querySelector('img').src=r.img;let hideSelfie=()=>{d.remove();if(partyRef&&key)partyRef.child('selfies/'+key).remove().catch(()=>{})};d.querySelector('.hideSelfie').onclick=hideSelfie;d.onclick=hideSelfie;d.title='Tap to hide selfie';let old=document.querySelectorAll('.selfieFloat');if(old.length>=3)old[0].remove();let pos=[['6vh','2vw'],['30vh','3vw'],['54vh','2vw']][document.querySelectorAll('.selfieFloat').length%3];d.style.top=pos[0];d.style.left='auto';d.style.right=pos[1];let im=d.querySelector('img');let show=()=>$('floatLayer').appendChild(d);let shown=false;let showOnce=()=>{if(!shown){shown=true;show()}};setTimeout(showOnce,700);if(im.decode)im.decode().then(showOnce).catch(showOnce);else showOnce();window._songReactCount=(window._songReactCount||0)+2}
 function buildReactBar(){
  let bar=$('reactBar');bar.classList.add('on');
- bar.innerHTML='<button class="alt" id="selfieBtn" aria-label="Attach selfie">📷</button><input type="file" id="selfieFile" accept="image/*" capture="user" style="display:none"><span id="quickEmoji"></span><button class="alt" id="emojiMore" aria-haspopup="true" aria-expanded="false">➕ More</button>'+
- '<input id="commentIn" maxlength="40" placeholder="Say something…"><button id="commentSend">Send 💬</button>';
+ bar.innerHTML='<button class="alt" id="selfieBtn" aria-label="Attach selfie">📷</button><input type="file" id="selfieFile" accept="image/*" capture="user" style="display:none"><span id="quickEmoji"></span><button class="alt" id="emojiMore" aria-haspopup="true" aria-expanded="false">More</button>'+
+ '<input id="commentIn" maxlength="40" placeholder="Say something…"><button id="commentSend">Send</button>';
  renderQuickEmoji();let sb=$('selfieBtn'),sf=$('selfieFile');if(sb&&sf){sb.onclick=()=>{let last=localStorage.getItem('klastSelfie');if(last&&confirm('Reuse last selfie? OK = reuse, Cancel = take new'))openSelfieSheet(last);else sf.click()};sf.onchange=()=>handleSelfieFile(sf.files[0])}
  if(!$('emojiSheet')){
   let sh=document.createElement('div');sh.id='emojiSheet';sh.setAttribute('role','dialog');sh.setAttribute('aria-label','More emojis');
