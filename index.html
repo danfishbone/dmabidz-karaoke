@@ -596,6 +596,14 @@ h1 img{margin-right:.18em;height:1.85em;width:1.85em;aspect-ratio:1;object-fit:c
 #selfieSheet.on{display:block}#selfiePreview{width:min(260px,70vw);aspect-ratio:1;object-fit:cover;border-radius:50%;border:4px solid #72b2ec;display:block;margin:10px auto}
 #selfieSheet input{width:100%;min-height:52px;border-radius:16px;padding:10px 14px;margin:8px 0}
 .selfieBtns{display:flex;gap:10px;flex-wrap:wrap}.selfieBtns button{flex:1;min-height:54px;border-radius:16px}
+
+/* Orbit wall + nonblocking score Dec 16 */
+.floatItem.comment,.selfieFloat{animation:orbitDrift 18s ease-in-out infinite alternate}
+@keyframes orbitDrift{0%{transform:translate(0,0) rotate(var(--rot))}33%{transform:translate(3vw,2vh) rotate(calc(var(--rot)*-1))}66%{transform:translate(-2vw,5vh) rotate(var(--rot))}100%{transform:translate(2vw,8vh) rotate(calc(var(--rot)*-1))}}
+#scoreCard{inset:auto;top:16px;right:16px;background:transparent;padding:0;pointer-events:none;place-items:start}
+#scoreCard.on{display:block}.scoreInner{width:min(430px,92vw);padding:18px;pointer-events:auto;border-radius:24px}
+.scoreNum{font-size:clamp(52px,9vw,84px)}.scoreSinger{font-size:30px}
+#selfieSheet{z-index:920}#selfieSheet button{pointer-events:auto;touch-action:manipulation;position:relative;z-index:2}
 </style></head><body><div id="stage"><div id="splash"><img class="logo" alt=""><h2><span class="brandName">dMabidz</span> <span class="brandKaraoke">Karaoke</span></h2><div style="font-size:24px;opacity:.85">powered by dMabidz Studios</div></div>
 <script>window.__splashT=Date.now();window.__killSplash=function(){var left=3000-(Date.now()-window.__splashT);if(left>0){setTimeout(window.__killSplash,left);return}try{var s=document.getElementById('splash');if(s&&s.parentNode)s.parentNode.removeChild(s);var q=document.getElementById('q');if(q&&!new URLSearchParams(location.search).get('room'))q.focus()}catch(e){}};setTimeout(window.__killSplash,3000);window.addEventListener('error',function(){setTimeout(window.__killSplash,50)},true);</script>
 <!-- Screen 1 Home -->
@@ -915,7 +923,7 @@ document.addEventListener('keydown',e=>{
   closeQueue();e.preventDefault();e.stopPropagation();
  }
 },true);
-function play(v,auto){window._bootHold=false;if(window.hideRecPanel)hideRecPanel();if(IS_GUEST){if(window._addToQueue)window._addToQueue(v);return}if(window._partyNow)window._partyNow(v);if(window._checkCelebration)setTimeout(()=>window._checkCelebration(v.title),1200);window._curPlaying=true;window._playSeq=(window._playSeq||0)+1;if(!auto){autoSkips=0;tried={}}window._cur=v;window._songReacts={};window._songReactCount=0;window._songStart=Date.now();_restoredNow=null;window._pending=null;saveQ();recent=[v,...recent.filter(x=>x.id!==v.id)].slice(0,12);localStorage.setItem('kr',JSON.stringify(recent));renderHistory();show('sing');renderUpNext();let lt=$('loadTitle');if(lt)lt.textContent=v.title;$('loading').classList.add('on');$('toast').classList.remove('on');$('pauseBtn').textContent='⏸ Pause';$('starBtn').textContent=isFav(v)?'★':'☆';$('now').textContent='🎤 '+v.title;
+function play(v,auto){window._bootHold=false;if(window.hideRecPanel)hideRecPanel();if(IS_GUEST){if(window._addToQueue)window._addToQueue(v);return}if(window._partyNow)window._partyNow(v);if(window._checkCelebration)setTimeout(()=>window._checkCelebration(v.title),1200);window._curPlaying=true;window._playSeq=(window._playSeq||0)+1;if(!auto){autoSkips=0;tried={}}window._cur=v;window._songReacts={};window._songReactCount=0;if(window.clearWall)clearWall();window._songStart=Date.now();_restoredNow=null;window._pending=null;saveQ();recent=[v,...recent.filter(x=>x.id!==v.id)].slice(0,12);localStorage.setItem('kr',JSON.stringify(recent));renderHistory();show('sing');renderUpNext();let lt=$('loadTitle');if(lt)lt.textContent=v.title;$('loading').classList.add('on');$('toast').classList.remove('on');$('pauseBtn').textContent='⏸ Pause';$('starBtn').textContent=isFav(v)?'★':'☆';$('now').textContent='🎤 '+v.title;
  ensurePlayer();
  if(playerReady&&player&&player.loadVideoById){try{player.loadVideoById(v.id)}catch(e){}let seq=window._playSeq;setTimeout(()=>{try{if(seq===window._playSeq&&player.getPlayerState()!==1)player.playVideo()}catch(e){}},600)}
  else{window._pending=v;/* loading logo screen already shows; no toast/menu */}
@@ -1388,14 +1396,14 @@ function partyNow(v){if(partyRef)partyRef.child('nowPlaying').set({id:v.id,title
 function floatItem(text,isComment){
  if(!reactionsOn)return;let d=document.createElement('div');d.className='floatItem'+(isComment?' comment':'');
  d.textContent=text;let mood=/🍿|😂|🤣|💀|🤡|roast|popcorn/i.test(text)?'roast':/🤯|🔥|wow|high note/i.test(text)?'wow':'';if(mood)d.classList.add(mood);d.style.right=((Math.random()<.5?2:88)+Math.random()*6)+'vw';d.style.setProperty('--rot',(-8+Math.random()*16)+'deg');d.style.setProperty('--sway',(14+Math.random()*38)+'px');d.style.animationDuration=(2.6+Math.random()*1.3)+'s';$('floatLayer').appendChild(d);
- if(isComment)setTimeout(()=>{if(!d.isConnected)return;d.classList.add('explode');
+ if(isComment){let old=document.querySelectorAll('.floatItem.comment');if(old.length>=5)old[0].remove();let slot=document.querySelectorAll('.floatItem.comment').length;d.style.top=(6+slot*11)+'vh';d.style.right=(slot%2?76:3)+'vw';} if(false)setTimeout(()=>{if(!d.isConnected)return;d.classList.add('explode');
   let colors=['#ffe600','#ff2e88','#ff8a00','#ffffff','#ff4dff'];
   for(let i=0;i<26;i++){let p=document.createElement('span'),a=Math.random()*Math.PI*2,dist=90+Math.random()*190;
    p.className='burstP'+(i%3===0?' star':'');if(i%3===0)p.textContent='✦';
    p.style.background=colors[i%colors.length];p.style.color=colors[i%colors.length];
    p.style.setProperty('--bx',Math.cos(a)*dist+'px');p.style.setProperty('--by',Math.sin(a)*dist+'px');
    d.appendChild(p)}},3000);
- setTimeout(()=>d.remove(),4200)}
+ if(!isComment)setTimeout(()=>d.remove(),4200)}
 function sendReaction(text,isComment){
  if(!partyRef){$('status').textContent='⏳ Connecting to party — try again in a second';return false}
  let now=Date.now();
@@ -1455,14 +1463,14 @@ function openEmojiSheet(){
 }
 
 let _selfieData='',_lastSelfieAt=0;
-function openSelfieSheet(data){_selfieData=data;let sh=$('selfieSheet');if(!sh){sh=document.createElement('div');sh.id='selfieSheet';sh.innerHTML='<b>📷 Selfie comment</b><img id="selfiePreview" alt="Selfie preview"><input id="selfieCaption" maxlength="60" placeholder="Caption (optional)"><div class="selfieBtns"><button id="selfieSend">Send to TV</button><button class="alt" id="selfieReuse">Reuse last</button><button class="alt" id="selfieCancel">Cancel</button></div><small>Shows on host TV for this party.</small>';document.body.appendChild(sh);
- $('selfieCancel').onclick=()=>sh.classList.remove('on');
+function openSelfieSheet(data){_selfieData=data;let sh=$('selfieSheet');if(!sh){sh=document.createElement('div');sh.id='selfieSheet';sh.innerHTML='<b>📷 Selfie comment</b><img id="selfiePreview" alt="Selfie preview"><input id="selfieCaption" maxlength="60" placeholder="Caption (optional)"><div class="selfieBtns"><button id="selfieSend">Send to TV</button><button class="alt" id="selfieRetake" type="button">↻ Retake</button><button class="alt" id="selfieReuse" type="button">Reuse last</button></div><small>Shows on host TV for this party.</small>';document.body.appendChild(sh);
+ $('selfieRetake').onclick=()=>{let sf=$('selfieFile');if(sf){sf.value='';sf.click()}};
  $('selfieReuse').onclick=()=>{let last=localStorage.getItem('klastSelfie');if(last){_selfieData=last;$('selfiePreview').src=last}else $('status').textContent='No last selfie yet'};
  $('selfieSend').onclick=()=>{if(!partyRef||!_selfieData)return;let now=Date.now();if(now-_lastSelfieAt<15000){$('status').textContent='📷 Slow down — wait a few seconds';return}_lastSelfieAt=now;partyRef.child('selfies').push({img:_selfieData,caption:cleanText($('selfieCaption').value).slice(0,60),name:(guestName||'Guest').slice(0,24),uid:partyUid||'',ts:now}).then(()=>{$('status').textContent='Selfie sent ✓';sh.classList.remove('on')}).catch(e=>{$('status').textContent='⚠ Selfie failed: '+e.message})};
 }
 $('selfiePreview').src=data;sh.classList.add('on')}
 function handleSelfieFile(file){if(!file)return;let img=new Image();img.onload=()=>{let c=document.createElement('canvas');c.width=c.height=384;let x=c.getContext('2d');let side=Math.min(img.width,img.height);x.drawImage(img,(img.width-side)/2,(img.height-side)/2,side,side,0,0,384,384);let data=c.toDataURL('image/jpeg',.72);if(data.length>88000)data=c.toDataURL('image/jpeg',.55);localStorage.setItem('klastSelfie',data);openSelfieSheet(data);URL.revokeObjectURL(img.src)};img.src=URL.createObjectURL(file)}
-function floatSelfie(r,key){if(partyMode!=='host')return;let d=document.createElement('div');d.className='selfieFloat';d.style.left=(Math.random()<.5?3:76)+'vw';d.style.setProperty('--rot',(-5+Math.random()*10)+'deg');d.innerHTML='<img alt="Selfie from '+esc(r.name||'Guest')+'"><div class="cap">'+esc(r.name||'Guest')+(r.caption?': '+esc(r.caption):'')+'</div><button class="hideSelfie" aria-label="Hide selfie">✕</button>';d.querySelector('img').src=r.img;d.querySelector('.hideSelfie').onclick=()=>{d.remove();if(partyRef&&key)partyRef.child('selfies/'+key).remove().catch(()=>{})};$('floatLayer').appendChild(d);window._songReactCount=(window._songReactCount||0)+2;setTimeout(()=>d.remove(),5400)}
+function floatSelfie(r,key){if(partyMode!=='host')return;let d=document.createElement('div');d.className='selfieFloat';d.style.left=(Math.random()<.5?3:76)+'vw';d.style.setProperty('--rot',(-5+Math.random()*10)+'deg');d.innerHTML='<img alt="Selfie from '+esc(r.name||'Guest')+'"><div class="cap">'+esc(r.name||'Guest')+(r.caption?': '+esc(r.caption):'')+'</div><button class="hideSelfie" aria-label="Hide selfie">✕</button>';d.querySelector('img').src=r.img;d.querySelector('.hideSelfie').onclick=()=>{d.remove();if(partyRef&&key)partyRef.child('selfies/'+key).remove().catch(()=>{})};let old=document.querySelectorAll('.selfieFloat');if(old.length>=4)old[0].remove();d.style.top=(8+document.querySelectorAll('.selfieFloat').length*18)+'vh';$('floatLayer').appendChild(d);window._songReactCount=(window._songReactCount||0)+2}
 function buildReactBar(){
  let bar=$('reactBar');bar.classList.add('on');
  bar.innerHTML='<button class="alt" id="selfieBtn" aria-label="Attach selfie">📷</button><input type="file" id="selfieFile" accept="image/*" capture="user" style="display:none"><span id="quickEmoji"></span><button class="alt" id="emojiMore" aria-haspopup="true" aria-expanded="false">➕ More</button>'+
@@ -1676,7 +1684,8 @@ function checkCelebration(text){let d=detectCelebration(text);if(d)celebrate(d[0
 // track playing for host autoplay
 setInterval(()=>{try{window._curPlaying=!!(player&&player.getPlayerState&&player.getPlayerState()===1)}catch(e){}},2000);
 function showVote(){let b=$('voteBar');if(!b){b=document.createElement('div');b.id='voteBar';b.innerHTML='<button data-v="🔥">🔥 Hyped</button><button data-v="😂">😂 Entertaining</button><button data-v="🎤">🎤 Full Send</button>';document.body.appendChild(b);b.querySelectorAll('button').forEach(x=>x.onclick=()=>{sendReaction('VOTE:'+x.dataset.v,false);b.classList.remove('on');$('status').textContent='Vote sent ✓'})}b.classList.add('on');setTimeout(()=>b.classList.remove('on'),12000)}
-function showScore(prev,done){
+function clearWall(){document.querySelectorAll('.floatItem.comment,.selfieFloat').forEach(x=>x.remove())}
+function showScore(prev,done){clearWall();
  if(!prev){done();return}
  window._songVotes=0;window._songVoteScore=0;
  if(partyRef)partyRef.child('reactions').push({text:'SCORE:'+prev.id,name:'Host',uid:partyUid||'',ts:Date.now()}).catch(()=>{});
@@ -1689,7 +1698,7 @@ function showScore(prev,done){
   card.innerHTML='<div class="scoreInner"><div class="scoreTop"><b>dMabidz Karaoke</b><span class="scoreGrade">'+grade+'</span></div><div class="scoreSinger">'+esc(singer)+'</div><div class="scoreSong">'+esc(prev.title)+'</div><div class="scoreNum">'+score+' <small style="font-size:.28em;color:#9fb0c2">/ 100</small></div><div class="scoreTitle">'+title+'</div><div class="scoreBars"><div class="scoreBar"><span>Crowd Hype</span><div class="scoreTrack"><div class="scoreFill" style="width:'+Math.round(hype*100)+'%"></div></div></div><div class="scoreBar"><span>Room Vote</span><div class="scoreTrack"><div class="scoreFill orange" style="width:'+Math.round(vote*100)+'%"></div></div></div><div class="scoreBar"><span>Finish</span><div class="scoreTrack"><div class="scoreFill" style="width:100%"></div></div></div></div><div class="scoreFoot"><span>Top reactions '+esc(top)+'</span><span>'+esc(next)+'</span></div></div>';
   return score};
  let final=render();let iv=setInterval(()=>{final=render()},1000);
- setTimeout(()=>{clearInterval(iv);final=render();try{let log=JSON.parse(localStorage.getItem('kscores')||'[]');log.push({singer:prev.addedBy||'Host',title:prev.title,score:final,ts:Date.now()});localStorage.setItem('kscores',JSON.stringify(log.slice(-50)))}catch(e){}card.classList.remove('on');done()},10000);
+ setTimeout(()=>{clearInterval(iv);final=render();try{let log=JSON.parse(localStorage.getItem('kscores')||'[]');log.push({singer:prev.addedBy||'Host',title:prev.title,score:final,ts:Date.now()});localStorage.setItem('kscores',JSON.stringify(log.slice(-50)))}catch(e){}card.classList.remove('on');done()},8000);
 }
 
 initParty();
