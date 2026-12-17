@@ -604,6 +604,13 @@ h1 img{margin-right:.18em;height:1.85em;width:1.85em;aspect-ratio:1;object-fit:c
 #scoreCard.on{display:block}.scoreInner{width:min(430px,92vw);padding:18px;pointer-events:auto;border-radius:24px}
 .scoreNum{font-size:clamp(52px,9vw,84px)}.scoreSinger{font-size:30px}
 #selfieSheet{z-index:920}#selfieSheet button{pointer-events:auto;touch-action:manipulation;position:relative;z-index:2}
+
+/* Cold-boot logo fit Dec 16: whole logo/text inside phone screen */
+#splash{padding:24px;box-sizing:border-box;overflow:hidden}
+#splash img{width:min(62vw,42vh,380px)!important;max-width:100%;height:auto;object-fit:contain}
+#splash h2{font-size:clamp(34px,11vw,64px)!important;max-width:92vw;text-align:center;line-height:1.05}
+#splash>div{font-size:clamp(16px,4.5vw,24px)!important;max-width:92vw;text-align:center}
+@media (orientation:landscape){#splash img{width:min(34vw,46vh,380px)!important}#splash h2{font-size:clamp(30px,7vh,58px)!important}}
 </style></head><body><div id="stage"><div id="splash"><img class="logo" alt=""><h2><span class="brandName">dMabidz</span> <span class="brandKaraoke">Karaoke</span></h2><div style="font-size:24px;opacity:.85">powered by dMabidz Studios</div></div>
 <script>window.__splashT=Date.now();window.__killSplash=function(){var left=3000-(Date.now()-window.__splashT);if(left>0){setTimeout(window.__killSplash,left);return}try{var s=document.getElementById('splash');if(s&&s.parentNode)s.parentNode.removeChild(s);var q=document.getElementById('q');if(q&&!new URLSearchParams(location.search).get('room'))q.focus()}catch(e){}};setTimeout(window.__killSplash,3000);window.addEventListener('error',function(){setTimeout(window.__killSplash,50)},true);</script>
 <!-- Screen 1 Home -->
@@ -1396,7 +1403,7 @@ function partyNow(v){if(partyRef)partyRef.child('nowPlaying').set({id:v.id,title
 function floatItem(text,isComment){
  if(!reactionsOn)return;let d=document.createElement('div');d.className='floatItem'+(isComment?' comment':'');
  d.textContent=text;let mood=/🍿|😂|🤣|💀|🤡|roast|popcorn/i.test(text)?'roast':/🤯|🔥|wow|high note/i.test(text)?'wow':'';if(mood)d.classList.add(mood);d.style.right=((Math.random()<.5?2:88)+Math.random()*6)+'vw';d.style.setProperty('--rot',(-8+Math.random()*16)+'deg');d.style.setProperty('--sway',(14+Math.random()*38)+'px');d.style.animationDuration=(2.6+Math.random()*1.3)+'s';$('floatLayer').appendChild(d);
- if(isComment){let old=document.querySelectorAll('.floatItem.comment');if(old.length>=5)old[0].remove();let slot=document.querySelectorAll('.floatItem.comment').length;d.style.top=(6+slot*11)+'vh';d.style.right=(slot%2?76:3)+'vw';} if(false)setTimeout(()=>{if(!d.isConnected)return;d.classList.add('explode');
+ if(isComment){let old=document.querySelectorAll('.floatItem.comment');if(old.length>=5)old[0].remove();let slot=document.querySelectorAll('.floatItem.comment').length;d.style.top=(6+slot*13)+'vh';d.style.left='2vw';d.style.right='auto';d.style.maxWidth='24vw';} if(false)setTimeout(()=>{if(!d.isConnected)return;d.classList.add('explode');
   let colors=['#ffe600','#ff2e88','#ff8a00','#ffffff','#ff4dff'];
   for(let i=0;i<26;i++){let p=document.createElement('span'),a=Math.random()*Math.PI*2,dist=90+Math.random()*190;
    p.className='burstP'+(i%3===0?' star':'');if(i%3===0)p.textContent='✦';
@@ -1470,7 +1477,7 @@ function openSelfieSheet(data){_selfieData=data;let sh=$('selfieSheet');if(!sh){
 }
 $('selfiePreview').src=data;sh.classList.add('on')}
 function handleSelfieFile(file){if(!file)return;let img=new Image();img.onload=()=>{let c=document.createElement('canvas');c.width=c.height=384;let x=c.getContext('2d');let side=Math.min(img.width,img.height);x.drawImage(img,(img.width-side)/2,(img.height-side)/2,side,side,0,0,384,384);let data=c.toDataURL('image/jpeg',.72);if(data.length>88000)data=c.toDataURL('image/jpeg',.55);localStorage.setItem('klastSelfie',data);openSelfieSheet(data);URL.revokeObjectURL(img.src)};img.src=URL.createObjectURL(file)}
-function floatSelfie(r,key){if(partyMode!=='host')return;let d=document.createElement('div');d.className='selfieFloat';d.style.left=(Math.random()<.5?3:76)+'vw';d.style.setProperty('--rot',(-5+Math.random()*10)+'deg');d.innerHTML='<img alt="Selfie from '+esc(r.name||'Guest')+'"><div class="cap">'+esc(r.name||'Guest')+(r.caption?': '+esc(r.caption):'')+'</div><button class="hideSelfie" aria-label="Hide selfie">✕</button>';d.querySelector('img').src=r.img;d.querySelector('.hideSelfie').onclick=()=>{d.remove();if(partyRef&&key)partyRef.child('selfies/'+key).remove().catch(()=>{})};let old=document.querySelectorAll('.selfieFloat');if(old.length>=4)old[0].remove();d.style.top=(8+document.querySelectorAll('.selfieFloat').length*18)+'vh';$('floatLayer').appendChild(d);window._songReactCount=(window._songReactCount||0)+2}
+function floatSelfie(r,key){if(partyMode!=='host')return;let d=document.createElement('div');d.className='selfieFloat';d.style.left=(Math.random()<.5?3:76)+'vw';d.style.setProperty('--rot',(-5+Math.random()*10)+'deg');d.innerHTML='<img alt="Selfie from '+esc(r.name||'Guest')+'"><div class="cap">'+esc(r.name||'Guest')+(r.caption?': '+esc(r.caption):'')+'</div><button class="hideSelfie" aria-label="Hide selfie">✕</button>';d.querySelector('img').src=r.img;d.querySelector('.hideSelfie').onclick=()=>{d.remove();if(partyRef&&key)partyRef.child('selfies/'+key).remove().catch(()=>{})};let old=document.querySelectorAll('.selfieFloat');if(old.length>=4)old[0].remove();d.style.top=(6+document.querySelectorAll('.selfieFloat').length*22)+'vh';d.style.left='auto';d.style.right='2vw';d.style.width='min(18vw,160px)';$('floatLayer').appendChild(d);window._songReactCount=(window._songReactCount||0)+2}
 function buildReactBar(){
  let bar=$('reactBar');bar.classList.add('on');
  bar.innerHTML='<button class="alt" id="selfieBtn" aria-label="Attach selfie">📷</button><input type="file" id="selfieFile" accept="image/*" capture="user" style="display:none"><span id="quickEmoji"></span><button class="alt" id="emojiMore" aria-haspopup="true" aria-expanded="false">➕ More</button>'+
