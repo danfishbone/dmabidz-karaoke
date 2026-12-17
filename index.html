@@ -649,6 +649,11 @@ body.guest h1{font-size:clamp(20px,6vw,30px)!important;white-space:normal!import
 .floatItem.comment{background:#182029!important;opacity:1!important}
 .selfieFloat{opacity:.92}.selfieFloat .cap{background:rgba(18,25,34,.55)!important}
 .floatItem:not(.comment){opacity:.9}
+
+/* Selfie hang fix Dec 16 */
+.selfieFloat{animation:none!important;width:min(14vw,128px)!important;will-change:auto;contain:strict}
+.selfieFloat img{width:128px;height:128px;max-width:100%;object-fit:cover}
+.floatItem.comment{animation-duration:30s}
 </style></head><body><div id="stage"><div id="splash"><img class="logo" alt=""><h2><span class="brandName">dMabidz</span> <span class="brandKaraoke">Karaoke</span></h2><div style="font-size:24px;opacity:.85">powered by dMabidz Studios</div></div>
 <script>window.__splashT=Date.now();window.__killSplash=function(){var left=3000-(Date.now()-window.__splashT);if(left>0){setTimeout(window.__killSplash,left);return}try{var s=document.getElementById('splash');if(s&&s.parentNode)s.parentNode.removeChild(s);var q=document.getElementById('q');if(q&&!new URLSearchParams(location.search).get('room'))q.focus()}catch(e){}};setTimeout(window.__killSplash,3000);window.addEventListener('error',function(){setTimeout(window.__killSplash,50)},true);</script>
 <!-- Screen 1 Home -->
@@ -1515,7 +1520,7 @@ function openSelfieSheet(data){_selfieData=data;let sh=$('selfieSheet');if(!sh){
 }
 $('selfiePreview').src=data;sh.classList.add('on')}
 function handleSelfieFile(file){if(!file)return;let img=new Image();img.onload=()=>{let c=document.createElement('canvas');c.width=c.height=256;let x=c.getContext('2d');let side=Math.min(img.width,img.height);x.drawImage(img,(img.width-side)/2,(img.height-side)/2,side,side,0,0,256,256);let data=c.toDataURL('image/jpeg',.62);if(data.length>60000)data=c.toDataURL('image/jpeg',.48);localStorage.setItem('klastSelfie',data);openSelfieSheet(data);URL.revokeObjectURL(img.src)};img.src=URL.createObjectURL(file)}
-function floatSelfie(r,key){if(partyMode!=='host')return;let d=document.createElement('div');d.className='selfieFloat';d.style.left=(Math.random()<.5?3:76)+'vw';d.style.setProperty('--rot',(-5+Math.random()*10)+'deg');d.innerHTML='<img alt="Selfie from '+esc(r.name||'Guest')+'"><div class="cap">'+esc(r.name||'Guest')+(r.caption?': '+esc(r.caption):'')+'</div><button class="hideSelfie" aria-label="Hide selfie">✕</button>';d.querySelector('img').src=r.img;d.querySelector('.hideSelfie').onclick=()=>{d.remove();if(partyRef&&key)partyRef.child('selfies/'+key).remove().catch(()=>{})};let old=document.querySelectorAll('.selfieFloat');if(old.length>=2)old[0].remove();d.style.top=(6+document.querySelectorAll('.selfieFloat').length*22)+'vh';d.style.left='auto';d.style.right='2vw';d.style.width='min(18vw,160px)';$('floatLayer').appendChild(d);window._songReactCount=(window._songReactCount||0)+2}
+function floatSelfie(r,key){if(partyMode!=='host')return;let d=document.createElement('div');d.className='selfieFloat';d.style.left=(Math.random()<.5?3:76)+'vw';d.style.setProperty('--rot',(-5+Math.random()*10)+'deg');d.innerHTML='<img alt="Selfie from '+esc(r.name||'Guest')+'"><div class="cap">'+esc(r.name||'Guest')+(r.caption?': '+esc(r.caption):'')+'</div><button class="hideSelfie" aria-label="Hide selfie">✕</button>';d.querySelector('img').src=r.img;d.querySelector('.hideSelfie').onclick=()=>{d.remove();if(partyRef&&key)partyRef.child('selfies/'+key).remove().catch(()=>{})};let old=document.querySelectorAll('.selfieFloat');if(old.length>=1)old[0].remove();d.style.top='8vh';d.style.left='auto';d.style.right='2vw';let im=d.querySelector('img');let show=()=>$('floatLayer').appendChild(d);if(im.decode)im.decode().then(show).catch(show);else show();window._songReactCount=(window._songReactCount||0)+2}
 function buildReactBar(){
  let bar=$('reactBar');bar.classList.add('on');
  bar.innerHTML='<button class="alt" id="selfieBtn" aria-label="Attach selfie">📷</button><input type="file" id="selfieFile" accept="image/*" capture="user" style="display:none"><span id="quickEmoji"></span><button class="alt" id="emojiMore" aria-haspopup="true" aria-expanded="false">➕ More</button>'+
