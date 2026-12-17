@@ -1625,7 +1625,8 @@ async function initParty(){
  else $('qr').style.display='none';
  if(partyMode==='guest')buildReactBar();
  try{
-  if(!window.firebase)throw new Error('Firebase failed to load');
+  if(!window.firebase){$('status').textContent='Reconnecting party…';for(let src of ['https://cdnjs.cloudflare.com/ajax/libs/firebase/10.12.2/firebase-app-compat.min.js','https://cdnjs.cloudflare.com/ajax/libs/firebase/10.12.2/firebase-auth-compat.min.js','https://cdnjs.cloudflare.com/ajax/libs/firebase/10.12.2/firebase-database-compat.min.js']){await new Promise((res,rej)=>{let sc=document.createElement('script');sc.src=src;sc.onload=res;sc.onerror=rej;document.head.appendChild(sc)})}}
+  if(!window.firebase)throw new Error('Firebase failed to load — check TV internet, reopen app');
   if(!firebase.apps.length)firebase.initializeApp(FB);
   try{await firebase.auth().setPersistence(firebase.auth.Auth.Persistence.LOCAL)}catch(e){}let existing=await new Promise(res=>{let done=false;let un=firebase.auth().onAuthStateChanged(u=>{if(!done){done=true;try{un()}catch(e){}res(u)}});setTimeout(()=>{if(!done){done=true;res(firebase.auth().currentUser)}},2000)});let cred=existing?{user:existing}:await firebase.auth().signInAnonymously();partyUid=cred.user.uid;window._partyUid=partyUid;renderQ();
   partyRef=firebase.database().ref('rooms/'+roomCode);
