@@ -586,6 +586,16 @@ h1 img{margin-right:.18em;height:1.85em;width:1.85em;aspect-ratio:1;object-fit:c
 .scoreFoot{display:flex;justify-content:space-between;gap:12px;margin-top:20px;font-size:20px;color:#9fb0c2;flex-wrap:wrap}
 #voteBar{position:fixed;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:41;display:none;gap:10px;background:#1f2a36;border:1px solid #263240;border-radius:24px;padding:12px}
 #voteBar.on{display:flex}#voteBar button{min-height:56px;border-radius:16px;font-size:18px}
+
+/* Selfie comments Dec 16 */
+.selfieFloat{position:absolute;top:10vh;width:min(22vw,190px);z-index:8;pointer-events:auto;animation:commentSmart 5.2s ease forwards;text-align:center}
+.selfieFloat img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:50%;border:4px solid #72b2ec;box-shadow:0 16px 38px rgba(0,0,0,.6)}
+.selfieFloat .cap{margin-top:8px;background:rgba(18,25,34,.86);border:2px solid #72b2ec;border-radius:18px;padding:8px 12px;color:#f2f6fa;font-weight:700;backdrop-filter:blur(8px)}
+.selfieFloat .hideSelfie{position:absolute;top:-8px;right:-8px;min-width:44px;min-height:44px;border-radius:50%;background:#3a1c20;color:#ff7b7b;border:2px solid #e05252}
+#selfieSheet{position:fixed;left:50%;bottom:max(12px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(520px,94vw);z-index:42;display:none;background:#1f2a36;border:1px solid #263240;border-radius:28px;padding:18px;color:#f2f6fa;box-shadow:0 24px 70px rgba(0,0,0,.65)}
+#selfieSheet.on{display:block}#selfiePreview{width:min(260px,70vw);aspect-ratio:1;object-fit:cover;border-radius:50%;border:4px solid #72b2ec;display:block;margin:10px auto}
+#selfieSheet input{width:100%;min-height:52px;border-radius:16px;padding:10px 14px;margin:8px 0}
+.selfieBtns{display:flex;gap:10px;flex-wrap:wrap}.selfieBtns button{flex:1;min-height:54px;border-radius:16px}
 </style></head><body><div id="stage"><div id="splash"><img class="logo" alt=""><h2><span class="brandName">dMabidz</span> <span class="brandKaraoke">Karaoke</span></h2><div style="font-size:24px;opacity:.85">powered by dMabidz Studios</div></div>
 <script>window.__splashT=Date.now();window.__killSplash=function(){var left=3000-(Date.now()-window.__splashT);if(left>0){setTimeout(window.__killSplash,left);return}try{var s=document.getElementById('splash');if(s&&s.parentNode)s.parentNode.removeChild(s);var q=document.getElementById('q');if(q&&!new URLSearchParams(location.search).get('room'))q.focus()}catch(e){}};setTimeout(window.__killSplash,3000);window.addEventListener('error',function(){setTimeout(window.__killSplash,50)},true);</script>
 <!-- Screen 1 Home -->
@@ -1443,11 +1453,21 @@ function openEmojiSheet(){
  let b=$('emojiMore');if(b)b.setAttribute('aria-expanded','true');
  armEmojiHide();
 }
+
+let _selfieData='',_lastSelfieAt=0;
+function openSelfieSheet(data){_selfieData=data;let sh=$('selfieSheet');if(!sh){sh=document.createElement('div');sh.id='selfieSheet';sh.innerHTML='<b>📷 Selfie comment</b><img id="selfiePreview" alt="Selfie preview"><input id="selfieCaption" maxlength="60" placeholder="Caption (optional)"><div class="selfieBtns"><button id="selfieSend">Send to TV</button><button class="alt" id="selfieReuse">Reuse last</button><button class="alt" id="selfieCancel">Cancel</button></div><small>Shows on host TV for this party.</small>';document.body.appendChild(sh);
+ $('selfieCancel').onclick=()=>sh.classList.remove('on');
+ $('selfieReuse').onclick=()=>{let last=localStorage.getItem('klastSelfie');if(last){_selfieData=last;$('selfiePreview').src=last}else $('status').textContent='No last selfie yet'};
+ $('selfieSend').onclick=()=>{if(!partyRef||!_selfieData)return;let now=Date.now();if(now-_lastSelfieAt<15000){$('status').textContent='📷 Slow down — wait a few seconds';return}_lastSelfieAt=now;partyRef.child('selfies').push({img:_selfieData,caption:cleanText($('selfieCaption').value).slice(0,60),name:(guestName||'Guest').slice(0,24),uid:partyUid||'',ts:now}).then(()=>{$('status').textContent='Selfie sent ✓';sh.classList.remove('on')}).catch(e=>{$('status').textContent='⚠ Selfie failed: '+e.message})};
+}
+$('selfiePreview').src=data;sh.classList.add('on')}
+function handleSelfieFile(file){if(!file)return;let img=new Image();img.onload=()=>{let c=document.createElement('canvas');c.width=c.height=384;let x=c.getContext('2d');let side=Math.min(img.width,img.height);x.drawImage(img,(img.width-side)/2,(img.height-side)/2,side,side,0,0,384,384);let data=c.toDataURL('image/jpeg',.72);if(data.length>88000)data=c.toDataURL('image/jpeg',.55);localStorage.setItem('klastSelfie',data);openSelfieSheet(data);URL.revokeObjectURL(img.src)};img.src=URL.createObjectURL(file)}
+function floatSelfie(r,key){if(partyMode!=='host')return;let d=document.createElement('div');d.className='selfieFloat';d.style.left=(Math.random()<.5?3:76)+'vw';d.style.setProperty('--rot',(-5+Math.random()*10)+'deg');d.innerHTML='<img alt="Selfie from '+esc(r.name||'Guest')+'"><div class="cap">'+esc(r.name||'Guest')+(r.caption?': '+esc(r.caption):'')+'</div><button class="hideSelfie" aria-label="Hide selfie">✕</button>';d.querySelector('img').src=r.img;d.querySelector('.hideSelfie').onclick=()=>{d.remove();if(partyRef&&key)partyRef.child('selfies/'+key).remove().catch(()=>{})};$('floatLayer').appendChild(d);window._songReactCount=(window._songReactCount||0)+2;setTimeout(()=>d.remove(),5400)}
 function buildReactBar(){
  let bar=$('reactBar');bar.classList.add('on');
- bar.innerHTML='<span id="quickEmoji"></span><button class="alt" id="emojiMore" aria-haspopup="true" aria-expanded="false">➕ More</button>'+
+ bar.innerHTML='<button class="alt" id="selfieBtn" aria-label="Attach selfie">📷</button><input type="file" id="selfieFile" accept="image/*" capture="user" style="display:none"><span id="quickEmoji"></span><button class="alt" id="emojiMore" aria-haspopup="true" aria-expanded="false">➕ More</button>'+
  '<input id="commentIn" maxlength="40" placeholder="Say something…"><button id="commentSend">Send 💬</button>';
- renderQuickEmoji();
+ renderQuickEmoji();let sb=$('selfieBtn'),sf=$('selfieFile');if(sb&&sf){sb.onclick=()=>{let last=localStorage.getItem('klastSelfie');if(last&&confirm('Reuse last selfie? OK = reuse, Cancel = take new'))openSelfieSheet(last);else sf.click()};sf.onchange=()=>handleSelfieFile(sf.files[0])}
  if(!$('emojiSheet')){
   let sh=document.createElement('div');sh.id='emojiSheet';sh.setAttribute('role','dialog');sh.setAttribute('aria-label','More emojis');
   sh.innerHTML='<div id="emojiHead"><b>🎉 Emojis</b><button id="emojiClose" aria-label="Close emojis">✕</button></div><div id="emojiTabs"></div><div id="emojiGrid"></div>';
@@ -1625,6 +1645,7 @@ async function initParty(){
    if(firstReact)return;let r=s.val();if(!r||seenReact[s.key])return;seenReact[s.key]=1;
    if(Date.now()-(r.ts||0)>15000)return;
    if(partyMode==='guest'&&String(r.text).startsWith('SCORE:'))showVote(); if(partyMode==='host'){if(String(r.text).startsWith('VOTE:')){window._songVotes=(window._songVotes||0)+1;window._songVoteScore=(window._songVoteScore||0)+(/🔥|🎤/.test(r.text)?1:.82);return} window._songReactCount=(window._songReactCount||0)+1;window._songReacts=window._songReacts||{};window._songReacts[r.text]=(window._songReacts[r.text]||0)+1;let isEmoji=/^[\p{Extended_Pictographic}\uFE0F\u200D]+$/u.test(String(r.text).trim());if(isEmoji){for(let i=0;i<5;i++)setTimeout(()=>floatItem(r.text,false),i*160)}else{floatItem(r.name+': '+r.text,true);checkCelebration(r.text)}}});
+  let firstSelfie=true;partyRef.child('selfies').limitToLast(10).on('child_added',s=>{if(firstSelfie)return;let r=s.val();if(r&&Date.now()-(r.ts||0)<20000)floatSelfie(r,s.key)});setTimeout(()=>{firstSelfie=false},1500);
   setTimeout(()=>{firstReact=false},1500);
   $('status').textContent=partyMode==='host'?'':'🎉 Joined room '+roomCode;
  }catch(e){window._partyFailed=true;$('status').textContent='⚠ Party connect failed: '+e.message+' (Anonymous Auth + rules?)';
