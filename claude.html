@@ -236,6 +236,10 @@ html.phone input:not([type=file]){min-height:52px}
 #quickEmoji button{flex:1 1 0;min-width:0;min-height:60px;padding:.1em;font-size:1.55rem;border-radius:14px;background:var(--card)}
 #reactBar>#emojiMore{font-size:1rem;flex:1.6 1 0}
 .sheet .emo{grid-template-columns:repeat(5,1fr)}
+
+/* One QR only, video fit */
+.joinPanel,.joinCard{display:none!important}
+iframe,video{object-fit:contain!important;max-width:100%!important;max-height:100%!important}
 </style>
 </head>
 <body>
