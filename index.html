@@ -617,6 +617,33 @@ h1 img{margin-right:.18em;height:1.85em;width:1.85em;aspect-ratio:1;object-fit:c
 .floatItem.comment,.selfieFloat{will-change:transform;contain:layout paint;animation-duration:24s}
 .selfieFloat img{box-shadow:0 8px 20px rgba(0,0,0,.5)}
 .burstP{display:none!important}
+
+/* Guest play when idle + score not zoomed Dec 16 */
+#scoreCard{top:12px;right:12px;max-width:92vw}
+.scoreInner{width:min(360px,92vw)!important;padding:14px!important;max-height:92dvh;overflow:auto;transform:none}
+.scoreNum{font-size:56px!important}.scoreSinger{font-size:24px!important}.scoreSong{font-size:18px!important}.scoreTitle{font-size:24px!important}.scoreGrade{font-size:24px!important}.scoreFoot{font-size:16px!important}
+
+/* Simple guest + all text fits + splash overflow fix Dec 16 */
+*{box-sizing:border-box}
+html,body{max-width:100dvw;overflow-x:hidden}
+#splash{width:100dvw;max-width:100dvw;padding:20px!important}
+#splash img{width:min(48vw,34vh,300px)!important}
+#splash h2{font-size:clamp(30px,8.5vw,54px)!important;white-space:normal!important;overflow-wrap:anywhere}
+#splash>div{font-size:clamp(15px,4vw,22px)!important;white-space:normal!important;overflow-wrap:anywhere}
+body.guest #partyBar{background:transparent!important;border:0!important;padding:2px 0!important}
+body.guest #partyTitle,body.guest #partyInfo{display:none!important}
+body.guest #roomCode{font-size:16px!important;letter-spacing:1px;color:#9fb0c2;background:#182029;border:1px solid #263240;border-radius:999px;padding:8px 14px}
+body.guest #qr{display:none!important}
+body.guest #editNameBtn{min-height:52px;border-radius:999px}
+#reactBar{background:#1f2a36!important;border:1px solid #263240;border-radius:24px;padding:10px!important;flex-wrap:wrap}
+#reactBar button{min-width:56px;min-height:56px;font-size:24px;border-radius:16px}
+#quickEmoji{display:flex;gap:8px;flex-wrap:wrap}
+#commentIn{min-height:56px!important;font-size:17px;border-radius:16px}
+#commentSend{min-height:56px!important;font-size:17px!important}
+.card b,.card span,#status,.scoreSong,.qtitle b{overflow-wrap:anywhere;white-space:normal!important}
+.card .row button{min-height:60px;font-size:18px}
+#queueBtn{min-height:64px!important;width:100%;font-size:20px!important}
+body.guest h1{font-size:clamp(20px,6vw,30px)!important;white-space:normal!important;overflow-wrap:anywhere}
 </style></head><body><div id="stage"><div id="splash"><img class="logo" alt=""><h2><span class="brandName">dMabidz</span> <span class="brandKaraoke">Karaoke</span></h2><div style="font-size:24px;opacity:.85">powered by dMabidz Studios</div></div>
 <script>window.__splashT=Date.now();window.__killSplash=function(){var left=3000-(Date.now()-window.__splashT);if(left>0){setTimeout(window.__killSplash,left);return}try{var s=document.getElementById('splash');if(s&&s.parentNode)s.parentNode.removeChild(s);var q=document.getElementById('q');if(q&&!new URLSearchParams(location.search).get('room'))q.focus()}catch(e){}};setTimeout(window.__killSplash,3000);window.addEventListener('error',function(){setTimeout(window.__killSplash,50)},true);</script>
 <!-- Screen 1 Home -->
@@ -757,9 +784,9 @@ async function search(focusFirst){
 }
 
 function renderCards(list,thumb){
- $('results').innerHTML=list.map((v,i)=>`<div class="card" tabindex="0"><img draggable="false" alt="" loading="lazy" decoding="async" src="https://i.ytimg.com/vi/${v.id}/${thumb||'mqdefault'}.jpg"><div class="cardMeta"><b>${esc(v.title)}</b><span>${esc(v.author||'')}</span></div><div class="row">${IS_GUEST?`<button data-a="q" data-i="${i}">+ Add to Queue</button>`:`<button data-a="sing" data-i="${i}">▶ Sing</button><button class="alt" data-a="q" data-i="${i}">+ Queue</button><button class="alt" data-a="fav" data-i="${i}">${isFav(v)?'★':'☆'}</button>`}</div></div>`).join('');
- document.querySelectorAll('#results button').forEach(b=>b.onclick=()=>{rememberSearch($('q').value);let v=list[+b.dataset.i];if(b.dataset.a==='sing'&&!IS_GUEST)play(v);else if(b.dataset.a==='fav'&&!IS_GUEST){toggleFav(v);b.textContent=isFav(v)?'★':'☆'}else if(window._addToQueue)window._addToQueue(v)});
- document.querySelectorAll('#results .card').forEach((c,i)=>c.onclick=e=>{if(e.target.tagName!=='BUTTON'){if(IS_GUEST){if(window._addToQueue)window._addToQueue(list[i])}else play(list[i])}});
+ $('results').innerHTML=list.map((v,i)=>`<div class="card" tabindex="0"><img draggable="false" alt="" loading="lazy" decoding="async" src="https://i.ytimg.com/vi/${v.id}/${thumb||'mqdefault'}.jpg"><div class="cardMeta"><b>${esc(v.title)}</b><span>${esc(v.author||'')}</span></div><div class="row">${IS_GUEST?(window._guestPlaying?`<button data-a="q" data-i="${i}">+ Add to Queue</button>`:`<button data-a="play" data-i="${i}">▶ Play</button>`):`<button data-a="sing" data-i="${i}">▶ Sing</button><button class="alt" data-a="q" data-i="${i}">+ Queue</button><button class="alt" data-a="fav" data-i="${i}">${isFav(v)?'★':'☆'}</button>`}</div></div>`).join('');
+ document.querySelectorAll('#results button').forEach(b=>b.onclick=()=>{rememberSearch($('q').value);let v=list[+b.dataset.i];if(b.dataset.a==='play'&&IS_GUEST&&!window._guestPlaying){window._guestPlaying=true;if(window._addToQueue)window._addToQueue(v);$('status').textContent='▶ Starting: '+v.title}else if(b.dataset.a==='sing'&&!IS_GUEST)play(v);else if(b.dataset.a==='fav'&&!IS_GUEST){toggleFav(v);b.textContent=isFav(v)?'★':'☆'}else if(window._addToQueue)window._addToQueue(v)});
+ document.querySelectorAll('#results .card').forEach((c,i)=>c.onclick=e=>{if(e.target.tagName!=='BUTTON'){if(IS_GUEST){if(!window._guestPlaying)window._guestPlaying=true;if(window._addToQueue)window._addToQueue(list[i])}else play(list[i])}});
 }
 function saveQ(){try{
  if(IS_HOST&&!queue.length&&!window._cur&&!_restoredNow){
@@ -1659,7 +1686,7 @@ async function initParty(){
      });
      maybeAutoplay()}});
   partyRef.child('nowPlaying').on('value',s=>{let v=s.val();
-   if(partyMode==='guest'&&v)$('status').textContent='🎤 Now singing: '+v.title});
+   if(partyMode==='guest'){window._guestPlaying=!!v;if(v)$('status').textContent='🎤 Now singing: '+v.title;else $('status').textContent='▶ No song playing — search and tap Play';if(window._items)renderCards(window._items,'mqdefault')}});
   // reactions: only new ones float on host (and guest sees own via local echo skip)
   let firstReact=true;
   partyRef.child('reactions').limitToLast(20).on('child_added',s=>{
@@ -1698,7 +1725,7 @@ function checkCelebration(text){let d=detectCelebration(text);if(d)celebrate(d[0
 setInterval(()=>{try{window._curPlaying=!!(player&&player.getPlayerState&&player.getPlayerState()===1)}catch(e){}},2000);
 function showVote(){let b=$('voteBar');if(!b){b=document.createElement('div');b.id='voteBar';b.innerHTML='<button data-v="🔥">🔥 Hyped</button><button data-v="😂">😂 Entertaining</button><button data-v="🎤">🎤 Full Send</button>';document.body.appendChild(b);b.querySelectorAll('button').forEach(x=>x.onclick=()=>{sendReaction('VOTE:'+x.dataset.v,false);b.classList.remove('on');$('status').textContent='Vote sent ✓'})}b.classList.add('on');setTimeout(()=>b.classList.remove('on'),12000)}
 function clearWall(){document.querySelectorAll('.floatItem.comment,.selfieFloat').forEach(x=>x.remove())}
-function showScore(prev,done){clearWall();
+function showScore(prev,done){clearWall();if(partyRef)partyRef.child('nowPlaying').remove().catch(()=>{});
  if(!prev){done();return}
  window._songVotes=0;window._songVoteScore=0;
  if(partyRef)partyRef.child('reactions').push({text:'SCORE:'+prev.id,name:'Host',uid:partyUid||'',ts:Date.now()}).catch(()=>{});
