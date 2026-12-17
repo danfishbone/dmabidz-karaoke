@@ -672,6 +672,12 @@ body.guest h1{font-size:clamp(20px,6vw,30px)!important;white-space:normal!import
 
 /* Comments 70 percent opaque */
 .floatItem.comment{background:rgba(24,32,41,.7)!important;opacity:1!important}
+
+/* Score bars run left to right */
+@keyframes scoreRun{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.scoreFill{transform-origin:left center;animation:scoreRun 1.4s ease-out both}
+.scoreBars .scoreBar:nth-child(2) .scoreFill{animation-delay:.25s}
+.scoreBars .scoreBar:nth-child(3) .scoreFill{animation-delay:.5s}
 </style></head><body><div id="stage"><div id="splash"><img class="logo" alt=""><h2><span class="brandName">dMabidz</span> <span class="brandKaraoke">Karaoke</span></h2><div style="font-size:24px;opacity:.85">powered by dMabidz Studios</div></div>
 <script>window.__splashT=Date.now();window.__killSplash=function(){var left=3000-(Date.now()-window.__splashT);if(left>0){setTimeout(window.__killSplash,left);return}try{var s=document.getElementById('splash');if(s&&s.parentNode)s.parentNode.removeChild(s);var q=document.getElementById('q');if(q&&!new URLSearchParams(location.search).get('room'))q.focus()}catch(e){}};setTimeout(window.__killSplash,3000);window.addEventListener('error',function(){setTimeout(window.__killSplash,50)},true);</script>
 <!-- Screen 1 Home -->
