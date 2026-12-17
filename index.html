@@ -776,6 +776,8 @@ body:has(#hud:not(.hide)) #menuPill{display:none!important}
 
 body:has(#selfieSheet.on) #remoteBar,body:has(.sheet.on) #remoteBar{display:none!important}
 #selfieSheet{max-height:92dvh;overflow:auto}
+
+#hud{left:50%!important;right:auto!important;transform:translateX(-50%)!important;justify-content:center!important}
 </style></head><body><div id="stage"><div id="splash"><img class="logo" alt=""><div style="font-size:24px;opacity:.85"><span class="brandPowered">powered by</span> <span class="brandName" style="font-family:'Great Vibes',cursive">dMabidz</span> <span class="brandKaraoke" style="font-family:'Great Vibes',cursive">Studios</span></div></div>
 <script>window.__splashT=Date.now();window.__killSplash=function(){var left=3000-(Date.now()-window.__splashT);if(left>0){setTimeout(window.__killSplash,left);return}try{var s=document.getElementById('splash');if(s&&s.parentNode)s.parentNode.removeChild(s);var q=document.getElementById('q');if(q&&!new URLSearchParams(location.search).get('room'))q.focus()}catch(e){}};setTimeout(window.__killSplash,3000);window.addEventListener('error',function(){setTimeout(window.__killSplash,50)},true);</script>
 <!-- Screen 1 Home -->
