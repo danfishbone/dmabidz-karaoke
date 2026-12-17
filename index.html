@@ -1880,7 +1880,7 @@ else{let iv=setInterval(()=>{if(window.partyRef){clearInterval(iv);partyRef.chil
 let bar=document.createElement('div');bar.id='remoteBar';bar.style.cssText='position:fixed;left:8px;right:8px;bottom:8px;z-index:20;background:#132334;border:2px solid #f08546;border-radius:22px;padding:10px;display:grid;grid-template-columns:repeat(5,1fr);gap:8px';
 bar.innerHTML=['Back','Pause','Next','♭','♯'].map(x=>'<button data-a="'+x+'" style="min-height:56px;font-size:20px;border-radius:16px;background:#1f2a36;color:white;border:1px solid #72b2ec">'+x+'</button>').join('');
 document.body.appendChild(bar);
-bar.querySelectorAll('button').forEach(b=>b.onclick=()=>{let a={'♭':'♭ Key','♯':'♯ Key'}[b.dataset.a]||b.dataset.a;let iv=setInterval(()=>{if(window.partyRef){clearInterval(iv);partyRef.child('commands').push({a:a,ts:Date.now()})}},200)});
+bar.querySelectorAll('button').forEach(b=>b.onclick=()=>{let a={'♭':'♭ Key','♯':'♯ Key'}[b.dataset.a]||b.dataset.a;let map={'Pause':'pauseBtn','Next':'nextBtn','Back':'backHome','♭ Key':'lowerKeyHud','♯ Key':'higherKeyHud'};document.getElementById(map[a])?.click();let iv=setInterval(()=>{if(window.partyRef){clearInterval(iv);partyRef.child('commands').push({a:a,ts:Date.now()})}},200)});
 })();
 </script>
 </body></html>
