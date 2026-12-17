@@ -1673,7 +1673,7 @@ async function initParty(){
   let logo=document.querySelector('#splash img');
   if(logo&&logo.complete&&logo.naturalWidth){x.save();x.beginPath();x.arc(W/2,W/2,bw*0.5,0,Math.PI*2);x.clip();x.drawImage(logo,bx,by,bw,bh);x.restore()}
   x.strokeStyle='#111c2b';x.lineWidth=cell*0.12;x.beginPath();x.arc(W/2,W/2,bw*0.56,0,Math.PI*2);x.stroke();
-  x.fillStyle=ink;x.font='600 '+Math.round(cell*2.6)+'px "Jost",sans-serif';
+  x.fillStyle=ink;x.font='700 '+Math.round(cell*4.2)+'px "Jost",sans-serif';try{x.letterSpacing='1px'}catch(e){}
   x.fillText('Scan to Connect',W/2,W+band*0.54,W*0.94);
   el.innerHTML='';el.appendChild(cv);return true}
  let qrOk=false;if(window.QRCode){try{qrOk=navyQr($('qr'))&&navyQr($('playQrCode'))}catch(e){qrOk=false}}
