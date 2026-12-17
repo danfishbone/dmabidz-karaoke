@@ -1732,7 +1732,7 @@ async function initParty(){
   if(!window.firebase)throw new Error('Firebase failed to load — check TV internet, reopen app');
   if(!firebase.apps.length)firebase.initializeApp(FB);
   try{await firebase.auth().setPersistence(firebase.auth.Auth.Persistence.LOCAL)}catch(e){}let existing=await new Promise(res=>{let done=false;let un=firebase.auth().onAuthStateChanged(u=>{if(!done){done=true;try{un()}catch(e){}res(u)}});setTimeout(()=>{if(!done){done=true;res(firebase.auth().currentUser)}},2000)});let cred=existing?{user:existing}:await firebase.auth().signInAnonymously();partyUid=cred.user.uid;window._partyUid=partyUid;renderQ();
-  partyRef=firebase.database().ref('rooms/'+roomCode);
+  partyRef=window.partyRef=firebase.database().ref('rooms/'+roomCode);
   if(partyMode==='host'){
    let snap=await partyRef.child('meta').once('value');
    if(!snap.exists())await partyRef.child('meta').set({hostUid:partyUid,createdAt:Date.now(),expiresAt:Date.now()+12*3600*1000,reactionsOn:true});
@@ -1745,7 +1745,7 @@ async function initParty(){
      (queue||[]).forEach(v=>{if(v&&v.id&&!oldQ.some(x=>x.id===v.id&&x.addedBy===v.addedBy))oldQ.push(v)});
      oldQ.sort((a,b)=>(a.order||a.ts||0)-(b.order||b.ts||0));
      roomCode=makeCode();localStorage.setItem('partyRoom',roomCode);
-     partyRef=firebase.database().ref('rooms/'+roomCode);
+     partyRef=window.partyRef=firebase.database().ref('rooms/'+roomCode);
      await partyRef.child('meta').set({hostUid:partyUid,createdAt:Date.now(),expiresAt:Date.now()+12*3600*1000,reactionsOn:true});
      for(let v of oldQ){await partyRef.child('queue').push({id:v.id,title:String(v.title||'').slice(0,140),author:String(v.author||'').slice(0,80),addedBy:String(v.addedBy||'Host').slice(0,24),uid:partyUid,order:v.order||v.ts||Date.now(),ts:Math.min(v.ts||Date.now(),Date.now())}).catch(()=>{})}
      queue=oldQ;renderQ();
