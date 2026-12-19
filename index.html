@@ -1885,4 +1885,77 @@ document.body.appendChild(bar);
 bar.querySelectorAll('button').forEach(b=>b.onclick=()=>{let a={'♭':'♭ Key','♯':'♯ Key'}[b.dataset.a]||b.dataset.a;let map={'Pause':'pauseBtn','Next':'nextBtn','Back':'backHome','♭ Key':'lowerKeyHud','♯ Key':'higherKeyHud'};document.getElementById(map[a])?.click();let iv=setInterval(()=>{if(window.partyRef){clearInterval(iv);partyRef.child('commands').push({a:a,ts:Date.now()})}},200)});
 })();
 </script>
+
+<script>
+/* Scan QR from TV/host to join room (phone remote) */
+(function(){
+ var q=new URLSearchParams(location.search);
+ if(innerWidth>760 && q.get('mode')!=='remote')return;
+ var btn=document.createElement('button');
+ btn.id='scanQrBtn';btn.textContent='📷 Scan QR from TV';
+ btn.style.cssText='position:fixed;left:8px;right:8px;bottom:92px;z-index:30;min-height:64px;font-size:24px;font-weight:700;font-family:Jost,sans-serif;border-radius:22px;background:#132334;color:#fff;border:3px solid #f08546;box-shadow:0 6px 24px rgba(0,0,0,.5)';
+ document.body.appendChild(btn);
+ function parseRoom(txt){
+   if(!txt)return null;txt=String(txt).trim();
+   try{var u=new URL(txt);var r=u.searchParams.get('r')||u.searchParams.get('room');if(r)return r.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6);}catch(e){}
+   var m=txt.match(/[?&](?:r|room)=([A-Za-z0-9]{4,6})/);if(m)return m[1].toUpperCase();
+   if(/^[A-Za-z0-9]{6}$/.test(txt))return txt.toUpperCase();
+   return null;
+ }
+ function join(code){
+   var dest=location.pathname+'?r='+code+(q.get('mode')==='remote'?'&mode=remote':'');
+   location.href=dest;
+ }
+ btn.onclick=function(){
+   var ov=document.createElement('div');
+   ov.style.cssText='position:fixed;inset:0;z-index:999;background:#050a10;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:20px;box-sizing:border-box';
+   ov.innerHTML='<div style="color:#fff;font-family:Jost,sans-serif;font-size:28px;font-weight:700;text-align:center">Point camera at the TV QR code</div>'
+     +'<video playsinline muted style="width:min(92vw,520px);aspect-ratio:1;object-fit:cover;border-radius:24px;border:4px solid #72b2ec;background:#000"></video>'
+     +'<div id="scanMsg" style="color:#aac3dc;font-family:Jost,sans-serif;font-size:18px;text-align:center">Opening camera…</div>'
+     +'<button id="scanCancel" style="min-height:64px;width:min(92vw,520px);font-size:24px;font-weight:700;font-family:Jost,sans-serif;border-radius:22px;background:#f08546;color:#141414;border:none">Cancel</button>';
+   document.body.appendChild(ov);
+   var video=ov.querySelector('video'),msg=ov.querySelector('#scanMsg'),stream=null,stopped=false;
+   function stop(){stopped=true;if(stream)stream.getTracks().forEach(function(t){t.stop()});ov.remove();}
+   ov.querySelector('#scanCancel').onclick=stop;
+   function found(txt){var code=parseRoom(txt);if(code){msg.textContent='Found room '+code+' — joining…';stop();join(code);return true;}return false;}
+   function loadJsQR(cb){
+     if(window.jsQR)return cb();
+     var sc=document.createElement('script');
+     sc.src='https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js';
+     sc.onload=cb;sc.onerror=function(){msg.textContent='Scanner could not load — check internet, or scan the QR with your phone camera app.';};
+     document.head.appendChild(sc);
+   }
+   navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}}).then(function(st){
+     stream=st;video.srcObject=st;return video.play();
+   }).then(function(){
+     msg.textContent='Looking for QR code…';
+     var canvas=document.createElement('canvas'),ctx=canvas.getContext('2d',{willReadFrequently:true});
+     var detector=('BarcodeDetector' in window)?new BarcodeDetector({formats:['qr_code']}):null;
+     if(!detector)loadJsQR(function(){});
+     (function tick(){
+       if(stopped)return;
+       if(video.readyState>=2&&video.videoWidth){
+         if(detector){
+           detector.detect(video).then(function(codes){
+             if(codes&&codes.length&&found(codes[0].rawValue))return;
+             requestAnimationFrame(tick);
+           }).catch(function(){detector=null;loadJsQR(function(){});requestAnimationFrame(tick);});
+           return;
+         }
+         if(window.jsQR){
+           canvas.width=video.videoWidth;canvas.height=video.videoHeight;
+           ctx.drawImage(video,0,0);
+           var img=ctx.getImageData(0,0,canvas.width,canvas.height);
+           var res=window.jsQR(img.data,img.width,img.height);
+           if(res&&found(res.data))return;
+         }
+       }
+       requestAnimationFrame(tick);
+     })();
+   }).catch(function(e){
+     msg.textContent='Camera blocked. Allow camera permission, or scan the TV QR with your phone camera app instead.';
+   });
+ };
+})();
+</script>
 </body></html>
