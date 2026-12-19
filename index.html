@@ -1895,9 +1895,10 @@ bar.querySelectorAll('button').forEach(b=>b.onclick=()=>{let a={'♭':'♭ Key',
 (function(){
  var q=new URLSearchParams(location.search);
  if(innerWidth>760 && q.get('mode')!=='remote')return;
+ if(sessionStorage.getItem('kScanned'))return;
  var btn=document.createElement('button');
  btn.id='scanQrBtn';btn.textContent='📷 Scan QR';
- btn.style.cssText='position:fixed;right:8px;top:76px;z-index:30;min-height:52px;padding:0 18px;font-size:19px;font-weight:700;font-family:Jost,sans-serif;border-radius:999px;background:#132334;color:#fff;border:3px solid #f08546;box-shadow:0 6px 24px rgba(0,0,0,.5)';
+ btn.style.cssText='position:fixed;right:8px;bottom:92px;z-index:30;min-height:52px;padding:0 18px;font-size:19px;font-weight:700;font-family:Jost,sans-serif;border-radius:999px;background:#132334;color:#fff;border:3px solid #f08546;box-shadow:0 6px 24px rgba(0,0,0,.5)';
  document.body.appendChild(btn);
  function parseRoom(txt){
    if(!txt)return null;txt=String(txt).trim();
@@ -1907,6 +1908,7 @@ bar.querySelectorAll('button').forEach(b=>b.onclick=()=>{let a={'♭':'♭ Key',
    return null;
  }
  function join(code){
+   try{sessionStorage.setItem('kScanned','1')}catch(e){}
    var dest=location.pathname+'?r='+code+(q.get('mode')==='remote'?'&mode=remote':'');
    location.href=dest;
  }
