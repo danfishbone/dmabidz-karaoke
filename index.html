@@ -1958,4 +1958,48 @@ bar.querySelectorAll('button').forEach(b=>b.onclick=()=>{let a={'♭':'♭ Key',
  };
 })();
 </script>
+
+<script>
+/* Selfie camera in-page (WebView file chooser unreliable) */
+(function(){
+ function wire(){
+  var sb=document.getElementById('selfieBtn');if(!sb)return false;
+  if(sb.dataset.camWired)return true;sb.dataset.camWired='1';
+  sb.onclick=function(){
+   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){var sf=document.getElementById('selfieFile');if(sf)sf.click();return;}
+   var ov=document.createElement('div');
+   ov.style.cssText='position:fixed;inset:0;z-index:999;background:#050a10;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:20px;box-sizing:border-box';
+   ov.innerHTML='<div style="color:#fff;font-family:Jost,sans-serif;font-size:28px;font-weight:700">📷 Selfie</div>'
+    +'<video playsinline muted autoplay style="width:min(92vw,520px);aspect-ratio:1;object-fit:cover;border-radius:50%;border:4px solid #72b2ec;background:#000;transform:scaleX(-1)"></video>'
+    +'<div id="selfieCamMsg" style="color:#aac3dc;font-family:Jost,sans-serif;font-size:18px;text-align:center">Opening camera…</div>'
+    +'<button id="selfieSnap" style="min-height:68px;width:min(92vw,520px);font-size:26px;font-weight:700;font-family:Jost,sans-serif;border-radius:22px;background:#f08546;color:#141414;border:none">📸 Snap</button>'
+    +'<button id="selfieCamCancel" style="min-height:56px;width:min(92vw,520px);font-size:22px;font-weight:700;font-family:Jost,sans-serif;border-radius:22px;background:#132334;color:#fff;border:2px solid #72b2ec">Cancel</button>';
+   document.body.appendChild(ov);
+   var video=ov.querySelector('video'),msg=ov.querySelector('#selfieCamMsg'),stream=null;
+   function stop(){if(stream)stream.getTracks().forEach(function(t){t.stop()});ov.remove();}
+   ov.querySelector('#selfieCamCancel').onclick=stop;
+   navigator.mediaDevices.getUserMedia({video:{facingMode:'user'}}).then(function(st){
+     stream=st;video.srcObject=st;msg.textContent='Smile — tap Snap';
+     ov.querySelector('#selfieSnap').onclick=function(){
+       var side=Math.min(video.videoWidth,video.videoHeight);
+       var c=document.createElement('canvas');c.width=c.height=192;
+       var x=c.getContext('2d');x.translate(192,0);x.scale(-1,1);
+       x.drawImage(video,(video.videoWidth-side)/2,(video.videoHeight-side)/2,side,side,0,0,192,192);
+       var data=c.toDataURL('image/jpeg',.55);if(data.length>50000)data=c.toDataURL('image/jpeg',.4);
+       try{localStorage.setItem('klastSelfie',data)}catch(e){}
+       stop();
+       if(typeof openSelfieSheet==='function')openSelfieSheet(data);
+     };
+   }).catch(function(e){
+     msg.textContent='Camera blocked — allow camera permission, or pick from gallery.';
+     var snap=ov.querySelector('#selfieSnap');snap.textContent='Pick from gallery';
+     snap.onclick=function(){stop();var sf=document.getElementById('selfieFile');if(sf)sf.click();};
+   });
+  };
+  return true;
+ }
+ var iv=setInterval(function(){if(wire())clearInterval(iv)},500);
+ setTimeout(function(){clearInterval(iv)},30000);
+})();
+</script>
 </body></html>
