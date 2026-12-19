@@ -2036,4 +2036,18 @@ bar.querySelectorAll('button').forEach(b=>b.onclick=()=>{let a={'♭':'♭ Key',
  },true);
 })();
 </script>
+
+<script>
+/* Stay here: block YouTube end-screen leaving the app */
+(function(){
+ function lock(){
+  var f=document.querySelector('#player iframe');
+  if(f&&!f.dataset.locked){
+   f.dataset.locked='1';
+   f.setAttribute('sandbox','allow-scripts allow-same-origin allow-presentation');
+  }
+ }
+ setInterval(lock,800);lock();
+})();
+</script>
 </body></html>
