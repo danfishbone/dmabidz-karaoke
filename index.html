@@ -1892,8 +1892,8 @@ bar.querySelectorAll('button').forEach(b=>b.onclick=()=>{let a={'♭':'♭ Key',
  var q=new URLSearchParams(location.search);
  if(innerWidth>760 && q.get('mode')!=='remote')return;
  var btn=document.createElement('button');
- btn.id='scanQrBtn';btn.textContent='📷 Scan QR from TV';
- btn.style.cssText='position:fixed;left:8px;right:8px;bottom:92px;z-index:30;min-height:64px;font-size:24px;font-weight:700;font-family:Jost,sans-serif;border-radius:22px;background:#132334;color:#fff;border:3px solid #f08546;box-shadow:0 6px 24px rgba(0,0,0,.5)';
+ btn.id='scanQrBtn';btn.textContent='📷 Scan QR';
+ btn.style.cssText='position:fixed;right:8px;top:76px;z-index:30;min-height:52px;padding:0 18px;font-size:19px;font-weight:700;font-family:Jost,sans-serif;border-radius:999px;background:#132334;color:#fff;border:3px solid #f08546;box-shadow:0 6px 24px rgba(0,0,0,.5)';
  document.body.appendChild(btn);
  function parseRoom(txt){
    if(!txt)return null;txt=String(txt).trim();
@@ -2002,4 +2002,4 @@ bar.querySelectorAll('button').forEach(b=>b.onclick=()=>{let a={'♭':'♭ Key',
  setTimeout(function(){clearInterval(iv)},30000);
 })();
 </script>
-</body></html>
+<style>/* menus above remote/scan bars Dec 18 */#menuPill{z-index:60!important}#hud{z-index:55!important}#reactBar{position:relative;z-index:25}</style></body></html>
