@@ -1097,7 +1097,7 @@ document.addEventListener('keydown',e=>{
   closeQueue();e.preventDefault();e.stopPropagation();
  }
 },true);
-function play(v,auto){window._bootHold=false;if(window.hideRecPanel)hideRecPanel();if(IS_GUEST){if(window._addToQueue)window._addToQueue(v);return}if(window._partyNow)window._partyNow(v);if(window._checkCelebration)setTimeout(()=>window._checkCelebration(v.title),1200);window._curPlaying=true;window._playSeq=(window._playSeq||0)+1;if(!auto){autoSkips=0;tried={}}window._cur=v;window._songReacts={};window._songReactCount=0;if(window.clearWall)clearWall();window._songStart=Date.now();_restoredNow=null;window._pending=null;saveQ();recent=[v,...recent.filter(x=>x.id!==v.id)].slice(0,12);localStorage.setItem('kr',JSON.stringify(recent));renderHistory();show('sing');renderUpNext();let lt=$('loadTitle');if(lt)lt.textContent=v.title;$('loading').classList.add('on');$('toast').classList.remove('on');$('pauseBtn').textContent='⏸ Pause';$('starBtn').textContent=isFav(v)?'★':'☆';$('now').textContent='🎤 '+v.title;
+function play(v,auto){window._bootHold=false;if(window.hideRecPanel)hideRecPanel();if(IS_GUEST){if(window._addToQueue)window._addToQueue(v);return}if(window._partyNow)window._partyNow(v);if(window._checkCelebration)setTimeout(()=>window._checkCelebration(v.title),1200);window._curPlaying=true;window._playSeq=(window._playSeq||0)+1;if(!auto){autoSkips=0;tried={}}window._cur=v;if(window._markTonight)window._markTonight(v.id);window._songReacts={};window._songReactCount=0;if(window.clearWall)clearWall();window._songStart=Date.now();_restoredNow=null;window._pending=null;saveQ();recent=[v,...recent.filter(x=>x.id!==v.id)].slice(0,12);localStorage.setItem('kr',JSON.stringify(recent));renderHistory();show('sing');renderUpNext();let lt=$('loadTitle');if(lt)lt.textContent=v.title;$('loading').classList.add('on');$('toast').classList.remove('on');$('pauseBtn').textContent='⏸ Pause';$('starBtn').textContent=isFav(v)?'★':'☆';$('now').textContent='🎤 '+v.title;
  ensurePlayer();
  if(playerReady&&player&&player.loadVideoById){try{player.loadVideoById(v.id)}catch(e){}let seq=window._playSeq;setTimeout(()=>{try{if(seq===window._playSeq&&player.getPlayerState()!==1)player.playVideo()}catch(e){}},600)}
  else{window._pending=v;/* loading logo screen already shows; no toast/menu */}
@@ -1113,17 +1113,21 @@ function openYouTube(){let v=window._cur;if(!v)return;
    (favourites weighted most, then history/recent incl. guest songs, then last search results;
     if those run out, search again from people's searches / last artist, then popular karaoke). */
 let autoPlayed=J('kap','[]');
+/* Tonight played: never autoplay a song already played this night/session */
+function _nightKey(){let d=new Date();if(d.getHours()<6)d.setDate(d.getDate()-1);return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
+let _tonight=J('ktonight','{}');if(_tonight.night!==_nightKey())_tonight={night:_nightKey(),ids:[]};
+window._markTonight=function(id){if(!id)return;if(_tonight.night!==_nightKey())_tonight={night:_nightKey(),ids:[]};if(!_tonight.ids.includes(id)){_tonight.ids.push(id);try{localStorage.setItem('ktonight',JSON.stringify(_tonight))}catch(e){}}};
+function _playedTonight(id){return _tonight.night===_nightKey()&&_tonight.ids.includes(id)}
 function saveAutoPlayed(){try{localStorage.setItem('kap',JSON.stringify(autoPlayed.slice(0,80)))}catch(e){}}
 function autoPool(exclude){
  let weighted=[];
  (favs||[]).forEach(v=>weighted.push(v,v,v));
  (recent||[]).forEach(v=>weighted.push(v,v));
  (window._items||[]).forEach(v=>weighted.push(v));
- return weighted.filter(v=>v&&v.id&&v.id!==exclude&&!bad.includes(v.id)&&!tried[v.id]&&!autoPlayed.includes(v.id));
+ return weighted.filter(v=>v&&v.id&&v.id!==exclude&&!bad.includes(v.id)&&!tried[v.id]&&!autoPlayed.includes(v.id)&&!_playedTonight(v.id)&&!(queue||[]).some(q=>q&&q.id===v.id));
 }
 function pickAuto(exclude){
  let pool=autoPool(exclude);
- if(!pool.length&&autoPlayed.length){autoPlayed=exclude?[exclude]:[];saveAutoPlayed();pool=autoPool(exclude)}
  if(!pool.length)return null;
  return pool[Math.floor(Math.random()*pool.length)];
 }
