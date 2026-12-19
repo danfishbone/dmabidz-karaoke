@@ -1419,20 +1419,26 @@ function appendRec(more){
 async function loadMoreRec(){
  let state=window._recState,panel=$('recPanel');
  if(!state||state.loading||state.exhausted||!panel.classList.contains('on'))return;
- if((window._recItems||[]).length>=64){state.exhausted=true;let m=$('recMore');if(m)m.textContent='🎤 That’s plenty — pick one!';return}
  state.loading=true;let m=$('recMore');if(m)m.textContent='⏳ Loading more…';
  try{
   let more=await recFetchBatch(state,8);
   if(!panel.classList.contains('on'))return;
   if(more.length)appendRec(more);
-  if(!more.length||state.seedIdx>=state.seeds.length){
-   // fall back to favourites/history not searched, once, then stop
+  if(state.seedIdx>=state.seeds.length){
+   // unlimited: fresh seed round with new phrasings/eras, never exhausted
+   state.round=(state.round||1)+1;
+   let mods=[' karaoke '+state.round,' hits vol '+state.round,' classics '+state.round,' favorites '+state.round,' sing along '+state.round,' greatest '+state.round,' collection '+state.round,' best of '+state.round];
+   let base=recSeeds(state.profile).base;
+   let extra=['OPM karaoke','Bisaya karaoke','Tagalog love songs karaoke','80s karaoke','90s karaoke','rock karaoke','acoustic karaoke','duet karaoke'];
+   mods.forEach(m=>{base.forEach(b=>state.seeds.push(b+m));extra.forEach(b=>state.seeds.push(b+m))});
+  }
+  if(!more.length){
    if(!state.fellBack){state.fellBack=true;
     let fb=recPick((await filterPlayable([...(favs||[]),...(recent||[])].filter(v=>v&&v.id&&(!window._cur||v.id!==window._cur.id)&&!(window._items||[]).some(x=>x.id===v.id))))
       .map(v=>({...v,_score:1})),state,8);
     if(fb.length&&panel.classList.contains('on'))appendRec(fb);
     if(fb.length){state.loading=false;let mm=$('recMore');if(mm)mm.textContent='⬇ Scroll for more';return}}
-   state.exhausted=true;let mm=$('recMore');if(mm)mm.textContent='🎤 That’s all for now';
+   let mm=$('recMore');if(mm)mm.textContent='⬇ Scroll for more';
   }else{let mm=$('recMore');if(mm)mm.textContent='⬇ Scroll for more'}
  }catch(e){let mm=$('recMore');if(mm)mm.textContent='⬇ Scroll for more'}
  state.loading=false;
